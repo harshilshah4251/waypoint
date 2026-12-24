@@ -8,13 +8,13 @@
 @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 :root {
-  --ground: #f6f6f5;
+  --ground: #fbfbfa;
   --card: #ffffff;
-  --surface: #f7f6f6;
+  --surface: #fcfbfb;
   --text: #201f20;
   --text-2: #494949;
   --text-3: #606060;
-  --hairline: #e6e6e4;
+  --hairline: #ececea;
   --line-strong: #cfcfcd;
   --accent: #2e5bff;
   --accent-press: #1f47e0;
@@ -324,7 +324,7 @@ pre.license { white-space: pre-wrap; background: var(--surface); border-radius: 
 .side-lessons { list-style: none; margin: 4px 0 8px 23px; padding: 0 0 0 0; border-left: 1px solid var(--hairline); display: grid; gap: 0; }
 .side-lessons a { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 6px; align-items: baseline; padding: 4px 8px 4px 12px; margin-left: -1px; border-left: 2px solid transparent; font-size: 13px; line-height: 1.4; color: var(--text-2); text-decoration: none; }
 .side-lessons a > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.side-lessons a:hover { color: var(--text); background: #efefed; }
+.side-lessons a:hover { color: var(--text); background: #f3f3f1; }
 .side-lessons .num { font-size: 11px; color: var(--text-3); }
 .side-lessons li.current a { color: var(--text); font-weight: 600; border-left-color: var(--hue, var(--accent)); background: var(--hue-tint, #e9e9e7); }
 .side-lessons li.current .num { color: var(--text); }
