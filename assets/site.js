@@ -9,6 +9,16 @@
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* private mode: skip */ }
   }
 
+  // Dark or light mode. The head script sets the first value.
+  var themeBtn = document.querySelector(".theme-toggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("waypoint.theme", next); } catch (e) { /* private mode: skip */ }
+    });
+  }
+
   // Narrow-screen sidebar.
   var btn = document.querySelector(".side-toggle");
   var nav = document.getElementById("sidebar");
