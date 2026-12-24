@@ -1,0 +1,168 @@
+title: Foundations
+summary: The math and code behind every robot, from a single point to a robot that drives to a goal.
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+lessons:
+- slug: a-state
+  title: State and 2D coordinates
+  notebook: lessons/a-state.ipynb
+  quiz: quizzes/a-state.yml
+  minutes: 12
+  summary: A robot state is a short list of numbers. You store one, turn its heading into an arrow, and
+    plot it.
+  goal: Write a robot's state as three numbers and draw it as a point with a heading arrow.
+  try_it:
+  - 'Predict first: set `yaw = 0` in the first plotting cell. Which way does the arrow point? Run it and
+    check.'
+  - 'Predict first: set `yaw = np.pi / 2`. Write down `cos(yaw)` and `sin(yaw)` before you run the cell.'
+  - Set `yaw = 0.5 + 2 * np.pi`. The arrow should look the same. Explain why in one sentence.
+  used_later: 'Used later in: Localization (Extended Kalman Filter, Unscented Kalman Filter, particle
+    filter), Path Tracking and Control. Many of them add speed `v` as a fourth state number.'
+- slug: b-angles
+  title: Angles, radians and wrapping
+  notebook: lessons/b-angles.ipynb
+  quiz: quizzes/b-angles.yml
+  minutes: 15
+  summary: Robot code uses radians. You learn the conversion and the wrap function that keeps headings
+    in one fixed range.
+  goal: Convert between degrees and radians, and wrap an angle so the difference between two headings
+    is the short way round.
+  try_it:
+  - 'Predict first: what does `wrap` return for 540 degrees? Check with `np.rad2deg(wrap(np.deg2rad(540)))`.'
+  - A robot faces 350 deg and must face 10 deg. Which way, and how far, should it turn? Write your answer,
+    then change `a` and `b` in the first cell to check.
+  - 'Predict first: is `wrap(np.pi)` equal to `np.pi` or `-np.pi`? The range is [-pi, pi), so one end
+    is included and the other is not.'
+  used_later: 'Used later in: every notebook with a heading angle, for example Localization, Path Tracking,
+    and Path Planning with turning (Dubins and Reeds-Shepp curves). In PythonRobotics, `angle_mod` in
+    `utils/angle.py` is the wrap function.'
+- slug: c-vectors
+  title: Vectors
+  notebook: lessons/c-vectors.ipynb
+  quiz: quizzes/c-vectors.yml
+  minutes: 12
+  summary: A vector is an ordered list of numbers. You add, subtract and scale vectors, and find the distance
+    and bearing to a goal.
+  goal: Use vectors as points and as arrows, and compute the distance and direction from a robot to a
+    goal.
+  try_it:
+  - 'Predict first: set `goal = np.array([0.0, 5.0])`. What are `to_goal`, the distance and the bearing?
+    Run the cell and check.'
+  - Compute the bearing of `[-1, 1]` with `np.arctan2(1, -1)` and with `np.arctan(1 / -1)`. Which one
+    points up and to the left?
+  - 'Swap the order: use `p - goal`. Predict which way the arrow points before you run it.'
+  used_later: 'Used later in: Path Planning (distance to the goal), Path Tracking (vector to the next
+    path point) and Mapping (distance to obstacles).'
+- slug: d-matrices
+  title: Matrices that move points
+  notebook: lessons/d-matrices.ipynb
+  quiz: quizzes/d-matrices.yml
+  minutes: 18
+  summary: A matrix is a table that moves points. You build a rotation matrix, check that its transpose
+    undoes it, and change coordinate frames.
+  goal: Rotate and stretch points with 2x2 matrices, undo a rotation with the transpose, and convert a
+    point between the robot view and the world view.
+  try_it:
+  - 'Predict first: in the last cell set `robot_yaw = np.deg2rad(180)`. Where is the point 2 m ahead in
+    the world frame? Run it and check.'
+  - Change `np.deg2rad(30)` in the triangle cell to `np.deg2rad(90)`. Predict where the corner `[2, 0]`
+    lands.
+  - Replace `S` by `np.array([[1, 0], [0, 0]])`. Predict what happens to the triangle. Then try `np.linalg.inv(S)`
+    and read the error.
+  used_later: 'Used later in: Localization (the Extended Kalman Filter and the particle filter use rotation
+    matrices), Mapping (a laser hit in the robot view becomes a world point), Path Tracking and Control
+    (vehicle models) and Arm Navigation (chains of rotations). In PythonRobotics, `rot_mat_2d(angle)`
+    in `utils/angle.py` is the same as `rot` below.'
+- slug: e-simulation-loop
+  title: The simulation loop
+  notebook: lessons/e-simulation-loop.ipynb
+  quiz: quizzes/e-simulation-loop.yml
+  minutes: 15
+  summary: A simulator moves time forward in small steps. You write the loop, check speed as a derivative,
+    and see the error shrink as dt shrinks.
+  goal: Write a simulation loop with a time step `dt`, see speed as position change per time, and watch
+    how the step size changes the error.
+  try_it:
+  - 'Predict first: change `DT` to 1.0 in the loop cell. Does the end point move toward the circle''s
+    exact end or away? Run it, then try 0.01.'
+  - 'Predict first: set `W = 0.0`. What shape is the path? Check by running.'
+  - In the loop, swap the order so `yaw` updates before `x` and `y`. Predict the change in the final state,
+    then run it and compare.
+  used_later: 'Used later in: every sample with `DT`. Control modules use the same step idea with a motion
+    model. The PID (Proportional-Integral-Derivative) controller also uses a derivative: how fast the
+    error changes per second.'
+- slug: f-noise
+  title: Noise, mean and variance
+  notebook: lessons/f-noise.ipynb
+  quiz: quizzes/f-noise.yml
+  minutes: 18
+  summary: Real values are never exact. You draw noisy numbers, compute their spread, match them to the
+    Gaussian curve, and watch noise pile up over many steps.
+  goal: Draw random noise, measure its mean, variance and standard deviation, read the bell curve, and
+    see why variances add.
+  try_it:
+  - 'Predict first: set `SIGMA = 1.0`. Will the curve get taller or flatter? What is the height of its
+    peak? Run and check.'
+  - Draw 10 samples instead of 10000. Predict whether the histogram still matches the curve. Try it with
+    a few different seeds.
+  - In the drift cell, change the step noise from 0.1 to 0.2. Predict the variance after 100 steps, then
+    check the printout.
+  used_later: 'Used later in: Localization (Kalman filters and the particle filter), SLAM (Simultaneous
+    Localization And Mapping), Mapping with noisy range readings, and Path Tracking tests with noisy states.'
+- slug: g-noisy-sensor
+  title: A first noisy sensor
+  notebook: lessons/g-noisy-sensor.ipynb
+  quiz: quizzes/g-noisy-sensor.yml
+  minutes: 15
+  summary: A sensor reading is the true value plus random error. Averaging readings is the simplest filter,
+    and its error shrinks as 1 over the square root of N.
+  goal: Model a sensor as true value plus noise, average many readings, and see the error fall by the
+    square root of N.
+  try_it:
+  - 'Predict first: set `SENSOR_STD = 0.5` and keep `N = 16`. How does the typical error change? Then
+    set `N = 1600` and check that it comes back to the first value.'
+  - 'Add a bias: write `readings = TRUE_DIST + 0.1 + SENSOR_STD * rng.standard_normal(200)` in the first
+    cell. Predict where the running average ends up.'
+  - The theory in the last cell uses the factor 0.8 because the mean of the absolute error is about 0.8
+    of the std. Check this by printing `np.mean(errs) / (SENSOR_STD / np.sqrt(N))`.
+  used_later: 'Used later in: Localization (Global Positioning System readings with noise, landmark range
+    and bearing), Mapping, SLAM and Tracking.'
+- slug: h-plots
+  title: Plotting robots with matplotlib
+  notebook: lessons/h-plots.ipynb
+  quiz: quizzes/h-plots.yml
+  minutes: 12
+  summary: You learn the small set of matplotlib calls used in robot plots, and draw a robot body with
+    a heading line.
+  goal: Draw a robot, a goal and an obstacle with the matplotlib calls that robot plots need.
+  try_it:
+  - 'Predict first: change the heading to `np.deg2rad(135)`. Which way does the heading line point? Check
+    by running.'
+  - Remove `ax.set_aspect("equal")` and change `set_xlim(0, 7)` to `set_xlim(0, 14)`. Predict the shape
+    of the robot body, then run.
+  - Call `draw_robot` three times with different positions and yaw values, to draw a short trail of robot
+    poses.
+  used_later: 'Used later in: every module of the later courses. PythonRobotics samples use `plt.cla()`,
+    `plt.pause(0.001)` and `show_animation = True` to animate. This course turns animation off and draws
+    one final picture.'
+- slug: i-capstone
+  title: 'Capstone: a robot that drives to a goal'
+  notebook: lessons/i-capstone.ipynb
+  quiz: quizzes/i-capstone.yml
+  minutes: 25
+  summary: You build a point robot that finds the bearing to a goal, turns toward it and drives. Then
+    you add noise to speed and turn, and break the code on purpose.
+  goal: Combine state, angle wrapping, vectors, the simulation loop and noise in one robot that drives
+    to a goal, with and without noise.
+  try_it:
+  - 'Predict first: set `NOISE_W = 3.0` in the last cell. Will the paths wobble more or less? Will the
+    step counts go up or down? Run and compare the printed step counts.'
+  - Set `NOISE_V = 0.0` and `NOISE_W = 0.8`. Predict which kind of noise (speed or turn) bends the path
+    more. Then try the reverse.
+  - 'Break it: change `DT` to 2.0 and rerun the first cell. Predict what the ideal run does near the goal.'
+  used_later: 'Used later in: this loop (sense, decide, move) is the shape of every later module. Path
+    Tracking replaces the simple turn rule with a better controller, and Localization replaces the true
+    state with an estimate from noisy sensors.'

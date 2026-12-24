@@ -1,0 +1,53 @@
+questions:
+- q: A sensor has noise std 0.2 m. How many readings must you average to get the error down to about 0.05
+    m?
+  choices:
+  - '8'
+  - '4'
+  - '64'
+  - '16'
+  answer: 3
+  why: The error falls by sqrt(N). Going from 0.2 to 0.05 is a factor of 4, so sqrt(N) = 4 and N = 16.
+    The value 4 forgets the square root.
+- q: A sensor has std 0.05 m. What is the std of the average of 25 readings?
+  choices:
+  - 0.25 m
+  - 0.01 m
+  - 0.002 m
+  - 0.05 m
+  answer: 1
+  why: 0.05 / sqrt(25) = 0.05 / 5 = 0.01 m. The value 0.002 divides by 25 and not by its square root.
+- q: You want the error of an average to be 10 times smaller. How many more readings do you need?
+  choices:
+  - 10 times more
+  - sqrt(10) times more
+  - 20 times more
+  - 100 times more
+  answer: 3
+  why: Error falls as 1 / sqrt(N). To cut it by 10, sqrt(N) must grow by 10, so N grows by 100.
+- q: Four readings of a wall are 3.04, 2.97, 3.02 and 2.99 m. What is their average?
+  choices:
+  - 3.0 m (the true distance)
+  - 2.99 m (the last reading)
+  - 3.04 m (the first reading)
+  - 3.005 m
+  answer: 3
+  why: Sum = 12.02, divided by 4 = 3.005. The average of noisy readings is close to the true value, but
+    it is not exactly equal to it. You do not know the true value in a real robot.
+- q: The std of one reading is 0.2 m. What is the std of the average of 4 readings?
+  choices:
+  - 0.4 m
+  - 0.8 m
+  - 0.05 m
+  - 0.1 m
+  answer: 3
+  why: 0.2 / sqrt(4) = 0.1 m. The value 0.05 divides by N = 4 and not by sqrt(N).
+- q: A distance meter always reads 0.1 m too high. Does averaging 1000 readings fix this?
+  choices:
+  - No. Averaging removes random noise, not a constant offset
+  - Yes. 1000 readings cancel every kind of error
+  - Yes, but only if N is a power of two
+  - No. Averaging makes the offset 1000 times larger
+  answer: 0
+  why: Random errors cancel in an average. A constant bias is the same in every reading, so it stays.
+    You remove a bias by calibration.

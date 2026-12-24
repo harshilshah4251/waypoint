@@ -1,0 +1,55 @@
+questions:
+- q: What is the variance of the data `[2, 4, 6]`? Use the formula with division by N.
+  choices:
+  - '2.667'
+  - '8.0'
+  - '4.0'
+  - '1.633'
+  answer: 0
+  why: The mean is 4 and the squared distances sum to 8, so the variance is 8 / 3 = 2.667. The value 1.633
+    is the std, 8.0 skips the division, and 4.0 divides by N - 1.
+- q: Two independent noises have std 6 and 8. What is the std of their sum?
+  choices:
+  - '14'
+  - '7'
+  - '10'
+  - '100'
+  answer: 2
+  why: 'Variances add: 36 + 64 = 100, and the std is sqrt(100) = 10. Adding the stds gives 14, the usual
+    mistake, and 100 is the variance.'
+- q: About what share of Gaussian samples lies within 1 std of the mean?
+  choices:
+  - 99.7 percent
+  - 68 percent
+  - 95 percent
+  - 50 percent
+  answer: 1
+  why: One std holds about 68 percent. Two std hold about 95 percent. Three std hold about 99.7 percent.
+- q: A Gaussian has std 2. What is the height of its peak, `1 / (sigma * sqrt(2 pi))`?
+  choices:
+  - about 0.10
+  - about 0.80
+  - about 0.20
+  - about 0.40
+  answer: 2
+  why: 1 / (2 x 2.507) = 0.199. A wider bell is lower, because the total area stays 1. With std 1 the
+    peak is about 0.40.
+- q: A robot adds independent noise with std 0.1 m to its position on each of 100 steps. What is the std
+    of the total noise after 100 steps?
+  choices:
+  - 10.0 m
+  - 0.1 m
+  - 1.0 m
+  - 0.5 m
+  answer: 2
+  why: 'Variances add: 100 x 0.01 = 1.0. The std is the square root of 1.0, which is 1.0 m. The value
+    10.0 adds the stds (100 x 0.1).'
+- q: Why does the variance formula square the distances from the mean?
+  choices:
+  - Distances above and below the mean would cancel if they were just added
+  - It converts meters to seconds
+  - Squaring makes the numbers smaller
+  - numpy cannot add negative numbers
+  answer: 0
+  why: Plain distances sum to zero around the mean. Squares are all positive, so they add up to a real
+    measure of spread.

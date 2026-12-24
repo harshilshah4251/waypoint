@@ -1,0 +1,9 @@
+title: ROS 2
+summary: 'Robot software as small programs that talk: nodes, topics, services, actions, launch, QoS, rosbag2
+  and tf2.'
+notebook: notebook.ipynb
+split:
+  level: 1
+runtime:
+  kind: static
+  reason: Needs Docker and ROS 2 on your own computer.

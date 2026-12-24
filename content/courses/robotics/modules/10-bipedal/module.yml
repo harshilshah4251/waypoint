@@ -1,0 +1,14 @@
+title: Bipedal walking
+summary: 'Walking as a falling pendulum: the capture point and where to put the next foot.'
+notebook: notebook.ipynb
+split:
+  level: 2
+  match: ^(Dummy example|Read the real code)
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  vendor:
+  - Bipedal
+  - utils

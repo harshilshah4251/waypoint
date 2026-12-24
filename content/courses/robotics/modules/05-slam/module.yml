@@ -1,0 +1,14 @@
+title: SLAM
+summary: 'Localize and map at the same time: ICP, EKF-SLAM, FastSLAM 1.0 and 2.0, and graph-based SLAM.'
+notebook: notebook.ipynb
+split:
+  level: 1
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - scipy
+  vendor:
+  - SLAM
+  - utils

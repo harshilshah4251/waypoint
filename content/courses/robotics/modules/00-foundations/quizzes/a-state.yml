@@ -1,0 +1,54 @@
+questions:
+- q: A state is `[2.0, 1.0, 0.5]` with the layout `[x, y, yaw]`. What is the x part of the heading arrow,
+    `cos(yaw)`?
+  choices:
+  - '0.5'
+  - '0.479'
+  - '2.0'
+  - '0.878'
+  answer: 3
+  why: The x part is `cos(0.5)`, which is 0.878. The value 0.479 is `sin(0.5)`, the y part. Heading itself
+    is 0.5 rad, not an arrow part.
+- q: A point is at distance r = 2 m and angle 0.5 rad. What are its (x, y) coordinates?
+  choices:
+  - (1.00, 1.73)
+  - (2.00, 0.02)
+  - (1.76, 0.96)
+  - (0.96, 1.76)
+  answer: 2
+  why: x = 2 cos(0.5) = 1.76 and y = 2 sin(0.5) = 0.96. Swapping cos and sin gives the second choice.
+    The third choice treats 0.5 as degrees, but numpy angles are radians.
+- q: A robot drives and turns on flat ground. Which list is its state?
+  choices:
+  - yaw only
+  - x and y only
+  - x, y and the time step dt
+  - x, y and yaw
+  answer: 3
+  why: The robot needs a position (x, y) and a heading (yaw). The time step dt is a setting of the simulator,
+    not part of the robot state.
+- q: A robot is at x = 4 m, y = -2 m. Where is it?
+  choices:
+  - 4 m left of the origin and 2 m above the x axis
+  - 2 m right of the origin and 4 m below the x axis
+  - 4 m right of the origin and 2 m above the x axis
+  - 4 m right of the origin and 2 m below the x axis
+  answer: 3
+  why: Positive x is right. Negative y is below the x axis. The order is always (x, y).
+- q: A point is at distance 3 m and angle 90 degrees (pi/2 rad). What are its (x, y) coordinates?
+  choices:
+  - (-1.34, 2.68)
+  - (0.00, 3.00)
+  - (3.00, 0.00)
+  - (0.05, 3.00)
+  answer: 1
+  why: cos(pi/2) = 0 and sin(pi/2) = 1, so (0, 3). The third choice comes from typing `np.cos(90)`, which
+    reads 90 as radians.
+- q: Why does the plot code call `ax.set_aspect("equal")`?
+  choices:
+  - So the arrow is drawn in red
+  - So 1 m on the x axis has the same length on screen as 1 m on the y axis
+  - So the figure is saved to a file
+  - So the plot gets a grid
+  answer: 1
+  why: Without equal scaling, a circle looks like an oval and a heading arrow shows the wrong angle.

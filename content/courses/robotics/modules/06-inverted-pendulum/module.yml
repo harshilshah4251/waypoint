@@ -1,0 +1,15 @@
+title: Inverted pendulum
+summary: 'Balance a stick on a cart: why it falls, state-space models, LQR and MPC.'
+notebook: notebook.ipynb
+split:
+  level: 2
+  match: ^(Dummy example 1|Real sample 1|Read the real code)
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - scipy
+  vendor:
+  - InvertedPendulum
+  - utils

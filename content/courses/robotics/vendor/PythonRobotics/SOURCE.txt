@@ -1,0 +1,2 @@
+Copied from https://github.com/AtsushiSakai/PythonRobotics (MIT License, see LICENSE).
+Only code and small data files that the course modules import are kept. Files are unchanged.

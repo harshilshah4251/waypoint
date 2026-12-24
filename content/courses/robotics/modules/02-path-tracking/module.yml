@@ -1,0 +1,17 @@
+title: Path tracking
+summary: 'Make a car follow a path: the bicycle model, PID, pure pursuit, Stanley, rear-wheel feedback,
+  LQR and model predictive control.'
+notebook: notebook.ipynb
+split:
+  level: 2
+  match: ^(Part [ABC]|B\d\.|From simulation|Summary)
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - scipy
+  vendor:
+  - PathTracking
+  - PathPlanning
+  - utils

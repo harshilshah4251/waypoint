@@ -1,0 +1,25 @@
+title: Robotics
+summary: 'Robot math and algorithms from first principles: state and noise, planning and tracking, localization
+  and mapping, control, ROS 2 and machine learning.'
+level: Beginner to intermediate
+credits:
+- name: PythonRobotics
+  url: https://github.com/AtsushiSakai/PythonRobotics
+  authors: Atsushi Sakai and contributors
+  license: MIT
+  license_file: vendor/PythonRobotics/LICENSE
+  used_for: Sample code the modules import and run, and small helpers copied into the lessons.
+modules:
+- 00-foundations
+- 01-path-planning
+- 02-path-tracking
+- 03-localization
+- 04-mapping
+- 05-slam
+- 06-inverted-pendulum
+- 07-arm-navigation
+- 08-aerial-navigation
+- 09-mission-planning
+- 10-bipedal
+- 11-ros2
+- 12-ml-for-robots

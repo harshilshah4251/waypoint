@@ -1,0 +1,15 @@
+title: Path planning
+summary: 'Find a route from start to goal: grid search (BFS, Dijkstra, A*), potential fields, sampling
+  planners (PRM, RRT, RRT*) and the dynamic window approach.'
+notebook: notebook.ipynb
+split:
+  level: 1
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - scipy
+  vendor:
+  - PathPlanning
+  - utils

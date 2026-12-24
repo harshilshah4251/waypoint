@@ -1,0 +1,15 @@
+title: Arm navigation
+summary: 'Move a robot arm: forward and inverse kinematics, the Jacobian, and planning around obstacles.'
+notebook: notebook.ipynb
+split:
+  level: 1
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - scipy
+  vendor:
+  - ArmNavigation
+  - PathPlanning
+  - utils

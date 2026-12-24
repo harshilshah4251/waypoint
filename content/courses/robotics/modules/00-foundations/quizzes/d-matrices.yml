@@ -1,0 +1,56 @@
+questions:
+- q: What does the 90 degree rotation matrix `[[0, -1], [1, 0]]` do to the point `[1, 1]`?
+  choices:
+  - '[1, -1]'
+  - '[1, 1]'
+  - '[-1, 1]'
+  - '[-1, -1]'
+  answer: 2
+  why: 'Row 1: 0*1 + (-1)*1 = -1. Row 2: 1*1 + 0*1 = 1. A quarter turn counter-clockwise moves a point
+    up and to the left of where it was.'
+- q: What is `rot(30 deg) @ [1, 0]`?
+  choices:
+  - '[0.866, -0.5]'
+  - '[0.5, 0.866]'
+  - '[0.866, 0.5]'
+  - '[1.0, 0.5]'
+  answer: 2
+  why: The result is [cos 30, sin 30] = [0.866, 0.5]. The second choice swaps the two. The last choice
+    is a clockwise turn.
+- q: For a rotation matrix R, what do you get from `R.T @ R`?
+  choices:
+  - The identity matrix
+  - R squared
+  - The same matrix R
+  - A matrix of zeros
+  answer: 0
+  why: The transpose of a rotation is its inverse, so R.T @ R undoes the turn and leaves the identity.
+    This is why you do not need `np.linalg.inv` for a rotation.
+- q: A robot is at (4, 2) and faces up (90 deg). A point is 2 m ahead of it, at [2, 0] in the robot frame.
+    Where is it in the world?
+  choices:
+  - '[6, 2]'
+  - '[0, 2]'
+  - '[4, 4]'
+  - '[-2, 6]'
+  answer: 2
+  why: Turn first, rot(90) @ [2, 0] = [0, 2], then add the robot position to get [4, 4]. [6, 2] forgets
+    the turn, [-2, 6] shifts first, and [0, 2] forgets the shift.
+- q: The scaling matrix `[[2, 0], [0, 1]]` acts on `[3, 5]`. What is the result?
+  choices:
+  - '[6, 5]'
+  - '[3, 10]'
+  - '[6, 10]'
+  - '[5, 5]'
+  answer: 0
+  why: 'Row 1: 2*3 + 0*5 = 6. Row 2: 0*3 + 1*5 = 5. The first number doubles because the first diagonal
+    entry is 2.'
+- q: Which matrix undoes a 30 degree counter-clockwise rotation?
+  choices:
+  - A rotation by 30 degrees again
+  - The scaling matrix with 1/30 on the diagonal
+  - A rotation by -30 degrees (the transpose)
+  - A rotation by 330 degrees clockwise
+  answer: 2
+  why: Turning by -30 deg cancels a 30 deg turn. A second 30 deg turn gives 60 deg. A 330 deg clockwise
+    turn ends at -330 deg, which is +30 deg and not back at the start.

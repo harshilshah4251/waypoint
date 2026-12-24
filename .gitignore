@@ -1,0 +1,22 @@
+proto/shots/
+shots/
+.venv-lite/
+lite/
+_lab_keep/
+dist/
+_build/*.log
+_build/test_all.json
+_build/lessons.txt
+__pycache__/
+# Private working files, kept on this machine only
+_CONTENT_SPEC.md
+content/_work/
+content/_legacy-robotics-basics/
+content/notes/
+proto/
+_build/legacy/
+_build/migrate.py
+_build/survey.py
+_build/patch_progress.py
+_build/*.pyc
+*.pyc

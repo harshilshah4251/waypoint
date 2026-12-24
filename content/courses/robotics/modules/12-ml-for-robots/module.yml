@@ -1,0 +1,17 @@
+title: Machine learning for robots
+summary: 'From one number to a learned controller: gradient descent, neural networks, imitation learning
+  and reinforcement learning.'
+notebook: notebook.ipynb
+split:
+  level: 1
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - scikit-learn
+  vendor: []
+  unsupported:
+  - torch
+  - gymnasium
+  - gym

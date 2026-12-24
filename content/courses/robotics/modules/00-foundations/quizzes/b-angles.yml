@@ -1,0 +1,53 @@
+questions:
+- q: What is 180 degrees in radians?
+  choices:
+  - '180'
+  - 6.28 (2 pi)
+  - 3.14 (pi)
+  - 1.57 (pi / 2)
+  answer: 2
+  why: A half circle is pi rad. A quarter circle is pi / 2. A full circle is 2 pi.
+- q: What is 45 degrees in radians?
+  choices:
+  - '141.37'
+  - '0.785'
+  - '1.571'
+  - '14.32'
+  answer: 1
+  why: 'Multiply by pi / 180: 45 x 3.14159 / 180 = 0.785. The second choice divides by pi / 180 instead
+    (wrong direction). The third multiplies by pi but forgets to divide by 180.'
+- q: What does 190 degrees wrap to, in the range -180 to 180 degrees?
+  choices:
+  - '170'
+  - '-170'
+  - '10'
+  - '-10'
+  answer: 1
+  why: 190 is 10 degrees past the half circle. The wrapped value is 190 - 360 = -170. Choice 10 comes
+    from 190 - 180, which is not a wrap.
+- q: A robot faces 350 deg and must face 10 deg. What turn does the wrapped difference give?
+  choices:
+  - -340 deg
+  - -20 deg
+  - +20 deg
+  - +340 deg
+  answer: 2
+  why: The plain difference 10 - 350 is -340. Wrapping adds 360 to get +20, a short counter-clockwise
+    turn. A turn of -340 is a long way round.
+- q: What is `wrap(-4.0)` for an angle in radians?
+  choices:
+  - '-0.858'
+  - '-4.0'
+  - '2.283'
+  - '4.0'
+  answer: 2
+  why: '-4.0 rad is below -pi, so add 2 pi: -4.0 + 6.283 = 2.283. The value -0.858 comes from adding only
+    pi, which forgets the final step of subtracting pi.'
+- q: Why wrap the difference between two headings before you use it?
+  choices:
+  - Two numbers can differ by about 360 deg while pointing almost the same way
+  - Radians are not allowed in subtraction
+  - numpy cannot subtract angles without it
+  - Wrapping makes the angle larger so the robot turns faster
+  answer: 0
+  why: Headings repeat every full turn. Without a wrap, the robot may spin the long way round.

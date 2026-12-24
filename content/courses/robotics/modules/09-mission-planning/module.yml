@@ -1,0 +1,13 @@
+title: Mission planning
+summary: 'Decide what to do next: state machines and behavior trees.'
+notebook: notebook.ipynb
+split:
+  level: 1
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  vendor:
+  - MissionPlanning
+  - utils

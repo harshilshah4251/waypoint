@@ -1,0 +1,16 @@
+title: Mapping
+summary: 'Turn lidar points into maps: occupancy grids, ray casting, distance maps, clustering, shape
+  fitting and NDT maps.'
+notebook: notebook.ipynb
+split:
+  level: 2
+  match: ^(Part [ABC]|Sample \d+)
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - scipy
+  vendor:
+  - Mapping
+  - utils

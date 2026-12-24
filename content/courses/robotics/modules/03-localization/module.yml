@@ -1,0 +1,15 @@
+title: Localization
+summary: 'Answer ''where am I?'': dead reckoning against GPS, the Kalman filter in 1D, the EKF, histogram
+  and particle filters, and five more filters.'
+notebook: notebook.ipynb
+split:
+  level: 1
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - scipy
+  vendor:
+  - Localization
+  - utils

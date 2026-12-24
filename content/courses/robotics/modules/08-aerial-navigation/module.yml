@@ -1,0 +1,14 @@
+title: Aerial navigation
+summary: How a quadcopter flies and follows a 3D trajectory, and how a rocket plans a powered landing.
+notebook: notebook.ipynb
+split:
+  level: 1
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - scipy
+  vendor:
+  - AerialNavigation
+  - utils

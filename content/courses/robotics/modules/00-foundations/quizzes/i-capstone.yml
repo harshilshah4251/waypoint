@@ -1,0 +1,56 @@
+questions:
+- q: The robot starts facing -3.0 rad. The bearing to the goal (8, 6) is `atan2(6, 8)` = 0.6435 rad. What
+    is `wrap(bearing - yaw)`?
+  choices:
+  - -3.64 rad
+  - 2.64 rad
+  - -2.64 rad
+  - 3.64 rad
+  answer: 2
+  why: The plain difference is 0.6435 - (-3.0) = 3.6435, which is larger than pi. Wrapping subtracts 2
+    pi and gives -2.64, a clockwise turn that is shorter than 3.64 rad counter-clockwise.
+- q: The goal is 10 m away. The robot drives straight at V = 1 m/s with dt = 0.1 s. About how many steps
+    does it need?
+  choices:
+  - '1'
+  - '100'
+  - '1000'
+  - '10'
+  answer: 1
+  why: Each step moves 1 x 0.1 = 0.1 m. Ten meters needs 10 / 0.1 = 100 steps.
+- q: Why do the five noisy runs end up with different paths?
+  choices:
+  - wrap changes the heading randomly
+  - The goal moves between runs
+  - Each step adds a different random error to speed and turn rate
+  - The robot forgets the goal
+  answer: 2
+  why: The rule is the same in every run. Only the random numbers differ, because each run uses its own
+    seed.
+- q: What goes wrong if you remove `wrap` from the heading error?
+  choices:
+  - Nothing, because angles are always small
+  - The robot drives backward
+  - The goal moves
+  - When the error is larger than pi in size, the robot turns the long way round
+  answer: 3
+  why: Headings repeat every full turn. A raw difference can be more than 180 deg, and the robot follows
+    it literally.
+- q: You set `DT = 2.0` with K_TURN = 2. The robot does not reach the goal. Why?
+  choices:
+  - The path gets smoother
+  - Each step turns by 4 times the heading error, so the heading overshoots and swings back and forth
+  - The robot drives slower
+  - The noise disappears
+  answer: 1
+  why: The turn per step is K_TURN x error x DT = 4 x error. A turn larger than the error overshoots the
+    bearing each time. Module E showed that a large dt gives a large error.
+- q: Which order does one pass of the loop follow?
+  choices:
+  - Plot, then move, then sense
+  - Decide the turn, then sense, then move
+  - Sense the vector to the goal, decide the turn, then move
+  - Move, then decide, then sense
+  answer: 2
+  why: A robot program knows where it is, decides how to move, and then moves. The next pass starts from
+    the new state.
