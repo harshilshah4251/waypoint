@@ -1,0 +1,55 @@
+questions:
+- q: Which HTTP method is idempotent, so a client can safely retry it after a timeout?
+  choices:
+  - POST /orders to create one more order each time
+  - Every method, because HTTP guarantees it
+  - PUT /orders/7 with the full order
+  - None of them, because networks lose messages
+  answer: 2
+  why: PUT replaces the whole resource, so sending it twice gives the same state. POST creates a new item
+    each time.
+- q: A mobile screen needs data from five related resources, and the network RTT is 150 ms. Which style
+    reduces round trips most directly?
+  choices:
+  - GraphQL with one query
+  - More servers
+  - gRPC over a layer 4 balancer
+  - Plain REST with one endpoint per resource
+  answer: 0
+  why: One GraphQL query returns the combined shape in one round trip. A purpose-built REST endpoint would
+    also work.
+- q: Why can a layer 4 balancer cause uneven load with gRPC?
+  choices:
+  - gRPC uses UDP, which a layer 4 balancer cannot route
+  - Many calls share one long HTTP/2 connection, so all of them land on one server
+  - Layer 4 breaks protobuf messages in transit
+  - gRPC cannot be encrypted, so the balancer sees nothing and spreads the calls badly
+  answer: 1
+  why: A layer 4 balancer picks a server per connection. Use an HTTP/2 aware layer 7 balancer or client-side
+    balancing.
+- q: What is the N+1 problem in GraphQL?
+  choices:
+  - N queries need one shared cache in front of them, or the database slows down
+  - N fields need one index each to answer the query
+  - One query for a list, then one more query per item
+  - N servers always need one more replica for safety
+  answer: 2
+  why: Resolvers that fetch each item's children one by one create many database calls. Batching fixes
+    it.
+- q: Why is JSON-over-HTTP GET easy for a CDN to cache but a GraphQL POST is not?
+  choices:
+  - CDNs refuse to store JSON bodies
+  - GraphQL uses UDP, which CDNs do not cache, so every request goes to the origin
+  - JSON is smaller than other formats
+  - GET has a unique URL and is safe to cache, but POST to one URL looks the same each time
+  answer: 3
+  why: Caches key on the URL and method. One POST endpoint hides what is asked in the body.
+- q: Which pairing is a common choice?
+  choices:
+  - SOAP everywhere, to keep a single style across clients and internal calls
+  - REST or GraphQL to clients, gRPC between internal services
+  - gRPC from browsers straight to the database, with no server in between
+  - GraphQL between two databases for replication
+  answer: 1
+  why: Public clients want browser-friendly formats. Internal calls benefit from typed, compact, streaming-capable
+    gRPC.

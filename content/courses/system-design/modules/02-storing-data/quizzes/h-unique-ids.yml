@@ -1,0 +1,47 @@
+questions:
+- q: Ten app servers create orders at the same time. Why is auto-increment on one database a weak fit?
+  choices:
+  - Auto-increment numbers can repeat after a restart of the database
+  - Every insert must go through the one node that owns the counter
+  - Numbers larger than 2 billion cannot be stored in a database column
+  - Auto-increment IDs are not sorted by the time they were made
+  answer: 1
+  why: One counter means one node on the path of every create. Counter ranges or time-ordered IDs remove
+    that step.
+- q: A Snowflake ID has 41 bits of milliseconds, 10 bits of machine id and 12 bits of sequence. How many
+    IDs can one machine make in one millisecond?
+  choices:
+  - 1,024
+  - '41'
+  - 4,096
+  - 2,048
+  answer: 2
+  why: 12 bits count from 0 to 4,095, which is 4,096 values. When they run out, the generator waits for
+    the next millisecond.
+- q: A server's clock jumps back 5 ms after a time sync. What should a Snowflake generator do?
+  choices:
+  - Refuse to make IDs until its clock passes the last time it used
+  - Keep going, since the sequence number keeps every ID different from all others
+  - Pick a random machine id for the next 5 ms
+  - Reset the sequence to 0 and carry on with the time it now reads
+  answer: 0
+  why: IDs made with an older time can repeat IDs it already gave out. Waiting, or failing loudly, is
+    the only safe answer.
+- q: Why do time-ordered IDs make inserts into a B-tree primary key index cheaper than random UUIDs?
+  choices:
+  - They are always shorter than random UUIDs
+  - B-trees cannot store random values in their leaf pages
+  - They skip the write-ahead log for new rows
+  - New IDs land at the end of the index, so inserts touch a few recent pages
+  answer: 3
+  why: Random IDs land on any page, so the database must read and change pages all over the index. Time-ordered
+    IDs append near one end.
+- q: About what is the chance of a collision among one billion random 64-bit IDs?
+  choices:
+  - Zero, since 64 bits give 18 billion billion values
+  - A few percent
+  - Certain, above 99 percent
+  - One in a million
+  answer: 1
+  why: By the birthday bound, 1 - e^(-n^2 / 2^65) with n = 10^9 is about 2.7 percent. That is why random
+    IDs use 122 bits, not 64.

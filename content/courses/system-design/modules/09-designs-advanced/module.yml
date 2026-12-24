@@ -1,0 +1,102 @@
+title: Worked designs II
+summary: 'Six harder designs with the same six-step plan: video upload and streaming, a rate limiter service,
+  a web crawler, trending items (top-K), counting clicks in real time and a collaborative document editor.'
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+lessons:
+- slug: a-video-platform
+  title: Video upload and streaming
+  notebook: lessons/a-video-platform.ipynb
+  quiz: quizzes/a-video-platform.yml
+  minutes: 40
+  summary: Upload, a chunked transcoding pipeline, adaptive bitrate streaming and the CDN, with a model
+    of three player policies.
+  goal: Design a video platform with the six-step answer plan and explain how adaptive bitrate streaming
+    and a CDN deliver video.
+  try_it:
+  - 'Predict: set `SEG = 2.0` in the player model. Do freezes go up or down? Run and check.'
+  - Add the rung `1.5` to `LADDER`. Count the switches for each policy.
+  - In the calculator set `CDN_HIT = 0.8`. How much does origin egress change, and what does it mean for
+    the origin?
+  used_later: 'Builds on: "Uploading and serving big files" (module 04), "Jobs that run for minutes" (module
+    05) and Scaling reads (module 03).'
+- slug: b-distributed-rate-limiter
+  title: Rate limiter service
+  notebook: lessons/b-distributed-rate-limiter.ipynb
+  quiz: quizzes/b-distributed-rate-limiter.yml
+  minutes: 40
+  summary: Rate limit algorithms, atomic counters in a shared store, and how much a distributed counter
+    can overshoot.
+  goal: Design a rate limiter that works across many gateways and measure the accuracy of three counting
+    strategies.
+  try_it:
+  - 'Predict: set the sync gap to 1 ms in case A. Does the result match the central counter? Run and check.'
+  - Change `skew` to `[0.2]*5`. What happens to the split-limit result in case B?
+  - In the calculator set `LOCAL_BATCH = 50`. How many store shards remain, and what does the client pay
+    for it?
+  used_later: 'Builds on: Rate limiting (module 07) and Redis (module 04). Used later in: the click counting
+    design (hot keys) and the in-memory rate limiter (module 10).'
+- slug: c-web-crawler
+  title: Web crawler
+  notebook: lessons/c-web-crawler.ipynb
+  quiz: quizzes/c-web-crawler.yml
+  minutes: 40
+  summary: A polite frontier with per-host queues, URL normalization and a Bloom filter for seen URLs,
+    with two runnable models.
+  goal: Design a crawler, build a polite scheduler and a Bloom filter, and say what each costs.
+  try_it:
+  - 'Predict: set `WORKERS = 5`. Does the per-host finish time change? Which host decides it? Run and
+    check.'
+  - Set the Bloom `bits_list` to `[2, 3]`. What false positive rate do you get?
+  - Add a tracking parameter `ref` to `TRACKING` and a URL using it. Does `normalize` collapse it?
+  used_later: 'Used later in: trending items (probabilistic structures) and click counting (dedup).'
+- slug: d-top-k-trending
+  title: Trending items (top-K)
+  notebook: lessons/d-top-k-trending.ipynb
+  quiz: quizzes/d-top-k-trending.yml
+  minutes: 40
+  summary: Count-min sketch, Space-Saving heavy hitters, bucketed sliding windows and distributed top-K
+    merging.
+  goal: Design a trending service, build a count-min sketch and a windowed top-K, and measure their error.
+  try_it:
+  - 'Predict: halve `W` to 1,000 in the window model. Does the 10-minute top 5 change? Run and check.'
+  - Change `PER_MIN` to 500. Does the sketch still match the exact answer?
+  - In `space_saving`, try `m = 10`. How many of the true top 10 are found?
+  used_later: 'Builds on: Stream processing (module 05). Used later in: the click counting design (windows).'
+- slug: e-ad-click-aggregator
+  title: Counting clicks in real time
+  notebook: lessons/e-ad-click-aggregator.ipynb
+  quiz: quizzes/e-ad-click-aggregator.yml
+  minutes: 40
+  summary: Event-time windows, dedup by click id, allowed lateness against freshness, and batch reconciliation.
+  goal: Design an exact click counting pipeline and measure how duplicates and late events change the
+    count.
+  try_it:
+  - 'Predict: set the duplicate rate from `0.05` to `0.20`. Which line in the printout moves most: with
+    dedup or without? Run and check.'
+  - Make 5 percent of clicks arrive 10 minutes late (change the delay mix). How many seconds of lateness
+    does the stream need now?
+  - Change `stream(10)` in the reconciliation cell to `stream(300)`. How many windows still differ from
+    the batch?
+  used_later: 'Builds on: Stream processing (module 05), and the web crawler (dedup) and trending items
+    (windows) designs.'
+- slug: f-collaborative-editor
+  title: Collaborative document editor
+  notebook: lessons/f-collaborative-editor.ipynb
+  quiz: quizzes/f-collaborative-editor.yml
+  minutes: 45
+  summary: Operational transform and a sequence CRDT built and tested for convergence, plus document servers
+    and presence.
+  goal: Design a Google Docs style editor and show that OT and a CRDT both converge on random concurrent
+    edits.
+  try_it:
+  - 'Predict: change `rnd.random() < 0.4` to `< 0.9` in `rand_op`. Does OT still converge? Run and check.'
+  - In the CRDT cell, give every site a clock that starts at 0 and skip the `max(self.clock, ...)` update.
+    Do the copies still agree?
+  - In the estimates, set `EDITORS_PER_DOC = 50`. How many document servers do you need now, and how does
+    outbound traffic change?
+  used_later: 'Builds on: "Pushing live updates to users" (module 01) and coordination services (module
+    07).'

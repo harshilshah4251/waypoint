@@ -1,0 +1,55 @@
+questions:
+- q: Which operation is idempotent?
+  choices:
+  - balance = balance + 5, run once for each click
+  - Send a welcome email to the new user
+  - Append a line to the log for each request
+  - Set the order status to shipped
+  answer: 3
+  why: Setting a value to a fixed state gives the same result however often you do it. The other three
+    change the world again each time.
+- q: A client times out on a payment request. Why can it not tell what happened?
+  choices:
+  - The server always rejects clients that are slow, and sends no reply at all
+  - HTTP forbids retries of any request that has a body
+  - The charge may have happened and only the reply was lost
+  - Timeouts mean the card is invalid and was declined by the bank
+  answer: 2
+  why: A timeout covers both a lost request and a lost reply. Only an idempotency key makes a retry safe
+    in both cases.
+- q: Where should the client create the idempotency key?
+  choices:
+  - After the first reply comes back from the server
+  - From the current time in seconds on each try
+  - On the server, for each request that arrives
+  - Once per action on the client, reused on every retry
+  answer: 3
+  why: A key made on each try would differ, so the server could not match repeats. One key per action,
+    resent unchanged, is the rule.
+- q: Why should the work and the saved key be written in one transaction?
+  choices:
+  - It makes the database faster when it writes two rows in one commit
+  - A crash between them could leave work done with no key, or a key with no work
+  - It reduces the storage that the keys use
+  - Transactions encrypt data before it is saved
+  answer: 1
+  why: If the two writes are separate, a crash can make the retry do the work again, or skip work that
+    never happened.
+- q: A queue delivers at least once. What must the consumer do?
+  choices:
+  - Be idempotent, for example by recording processed message ids
+  - Assume each message arrives only once and skip any check for a repeat
+  - Process every message twice on purpose, to be safe against a lost update
+  - Ask the producer to stop retrying
+  answer: 0
+  why: Redelivery after a crash is normal in at-least-once systems. Deduplication gives an exactly-once
+    effect.
+- q: A client reuses an idempotency key with a different request body. What should the server do?
+  choices:
+  - Run the new request, since the key is valid
+  - Delete the old key and start again
+  - Return the old response silently and ignore the new body
+  - Reject it with an error, since this is a client bug
+  answer: 3
+  why: The key says the two requests are the same action, but the bodies differ. Rejecting it surfaces
+    the bug instead of guessing.

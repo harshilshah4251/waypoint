@@ -1,0 +1,54 @@
+questions:
+- q: Why do designers list access patterns before drawing the tables?
+  choices:
+  - A single table cannot be created until the team knows how many users will join
+  - Databases refuse to create any table until the queries are written down in a file
+  - Entities never change once the access patterns are known
+  - The same facts can be laid out many ways, and the best layout depends on the frequent questions
+  answer: 3
+  why: Layout is a trade-off between read cost and write cost. You cannot weigh it without knowing which
+    reads and writes are frequent.
+- q: What is a foreign key?
+  choices:
+  - A key that may repeat across rows
+  - A key that is stored on a different server from the table
+  - An attribute that holds another record's primary key
+  - A key made of two or more attributes together
+  answer: 2
+  why: '`post.author_id` stores the primary key of a user, and so links the post to that user.'
+- q: A user has 50 posts and the author name is copied into every post. How many rows does one rename
+    write (users table plus posts)?
+  choices:
+  - '100'
+  - '51'
+  - '50'
+  - '1'
+  answer: 1
+  why: One row in `users` plus 50 copies is 51. Answering 1 describes the normalized design.
+- q: Feed views happen 5000 times for each rename. Which design touches fewer rows in total, using 40
+    rows per normalized view and 20 per denormalized view?
+  choices:
+  - They tie, because both designs store exactly the same facts about each user
+  - Normalized, because a rename writes only one row and every view reads one copy
+  - Neither; the join always dominates the cost, whatever the read to write ratio
+  - 'Denormalized: the savings on views far exceed the extra 50 rows per rename'
+  answer: 3
+  why: Savings are 5000 x 20 = 100,000 rows per rename and the extra cost is 50 rows. The ratio of reads
+    to writes decides.
+- q: Which attribute is the worst choice for a primary key?
+  choices:
+  - A user's email address
+  - An auto-incrementing integer
+  - A random 128-bit identifier
+  - A UUID made when the record is created
+  answer: 0
+  why: A primary key must never change. People change email addresses, and every foreign key to the old
+    value would break.
+- q: What is an update anomaly?
+  choices:
+  - A table that grows too large after many updates
+  - An update that is rolled back by the database after a failed constraint check
+  - A query that runs slowly after an update to a table that has many indexes
+  - Copies of one fact disagree because only some were updated
+  answer: 3
+  why: Denormalized copies can drift if a write updates some but not all of them.

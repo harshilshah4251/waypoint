@@ -1,0 +1,46 @@
+questions:
+- q: What does an API gateway do that a plain load balancer usually does not?
+  choices:
+  - Looks inside the request, authenticates it, rate limits it and routes it by path
+  - Stores the data of all the services behind it in one place
+  - Spreads traffic over several copies of one service evenly
+  - Elects a leader among the servers it fronts
+  answer: 0
+  why: A load balancer spreads load over identical servers. A gateway applies shared policy and chooses
+    among different services by path or header.
+- q: A 5-server consensus cluster loses 2 servers. Can it still accept writes?
+  choices:
+  - No, it needs at least 4 servers alive to write
+  - Yes, since 3 of 5 is still a majority
+  - No, it needs all 5 servers alive to write
+  - Yes, but only for reads, never for writes
+  answer: 1
+  why: A majority of 5 is 3, so the cluster tolerates 2 failures. With 3 failures it would stop writing.
+- q: A lease-holding leader pauses for 20 seconds, its 10-second lease expires and a new leader is elected.
+    The old leader wakes up and writes to storage. How do you stop it?
+  choices:
+  - Nothing can stop it, because the lease has already ended
+  - Ask the old leader to check the time before each write it makes
+  - Have the storage reject writes whose fencing token is lower than the highest it has seen
+  - Make the lease shorter so the pause never happens
+  answer: 2
+  why: The paused process cannot know it is stale. Checking its clock does not help. A rising token lets
+    the resource itself refuse the old leader.
+- q: Which data belongs in etcd or ZooKeeper?
+  choices:
+  - Millions of user profiles with their settings
+  - Video files that are uploaded by users
+  - A counter incremented 100,000 times per second by users
+  - Which instance is the current primary, plus small cluster configuration
+  answer: 3
+  why: They hold small, rarely changing facts that need strong consistency. Writes need a majority round
+    trip and total throughput is a few thousand per second.
+- q: You shorten a lease from 30 seconds to 2 seconds. What is the main trade-off?
+  choices:
+  - Fail-over gets slower and more stable at the same time
+  - The cluster needs more servers to hold the shorter lease
+  - Fail-over gets faster, but a short network pause may trigger a needless leader change
+  - Fencing tokens stop working with a lease this short
+  answer: 2
+  why: A short TTL detects a dead leader quickly but also treats a slow one as dead. Pick the shortest
+    TTL that normal pauses do not exceed.

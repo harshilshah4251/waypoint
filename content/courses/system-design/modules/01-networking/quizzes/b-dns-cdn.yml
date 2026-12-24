@@ -1,0 +1,53 @@
+questions:
+- q: You change an A record. The old TTL was 3,600 seconds. How long can some users still be sent to the
+    old IP?
+  choices:
+  - Up to about 1 hour
+  - About 1 second
+  - Exactly 24 hours
+  - Until the server restarts
+  answer: 0
+  why: Resolvers may reuse the cached answer for the whole TTL. Lower the TTL before a planned move.
+- q: In the DNS walk for an uncached name, what is the order of servers asked?
+  choices:
+  - TLD, root, authoritative
+  - Resolver, authoritative, root
+  - Root, TLD, authoritative
+  - Authoritative, TLD, root
+  answer: 2
+  why: The root points to the TLD servers, which point to the domain's authoritative servers.
+- q: 1,000 requests per second reach a CDN with a 95 percent hit ratio. How many requests per second reach
+    the origin?
+  choices:
+  - '5'
+  - '95'
+  - '950'
+  - '50'
+  answer: 3
+  why: 5 percent of 1,000 is 50. Raising the hit ratio to 99 percent would leave only 10.
+- q: Which setup lets you ship a new JavaScript file without purging CDN copies?
+  choices:
+  - Name the file with a content hash and use a long max-age
+  - Overwrite app.js in place and set no-store on it
+  - Lower the DNS TTL to 1 second for the CDN hostname
+  - Use a CNAME record that points the file name at another host
+  answer: 0
+  why: A new hash is a new URL, so there is nothing stale to purge. The old URL can stay cached for a
+    year.
+- q: What does anycast do?
+  choices:
+  - Returns the records of a DNS answer in random order
+  - Splits a large file into pieces for parallel download
+  - Encrypts DNS answers between resolver and server
+  - Many servers share one IP, and users reach the nearest
+  answer: 3
+  why: Routing sends each packet to the closest announcer of that address. CDNs and DNS root servers use
+    it.
+- q: Which content should NOT be cached at a shared CDN edge?
+  choices:
+  - Hashed images that never change
+  - A logged-in user's account page
+  - A video segment watched by many viewers
+  - A public stylesheet shared by every visitor
+  answer: 1
+  why: 'Private pages would be shown to other users. Mark them `Cache-Control: no-store` or private.'

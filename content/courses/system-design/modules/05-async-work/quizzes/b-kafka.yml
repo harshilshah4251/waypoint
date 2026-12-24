@@ -1,0 +1,55 @@
+questions:
+- q: Orders 1 and 2 are produced with keys order1 and order2 to a 6-partition topic. What order is guaranteed?
+  choices:
+  - No order at all, even for events that share one key in one partition
+  - Events in order of arrival across all the partitions of the topic
+  - All events of the topic, in one global order that every consumer sees alike
+  - Events with the same key, in the order they were produced
+  answer: 3
+  why: Records with one key go to one partition, and a partition is an ordered log. There is no order
+    across partitions.
+- q: A topic has 4 partitions and a consumer group has 6 consumers. How many consumers read data?
+  choices:
+  - '4'
+  - '2'
+  - '1'
+  - '6'
+  answer: 0
+  why: Each partition goes to one consumer in a group, so at most 4 are busy and 2 sit idle.
+- q: A consumer processes a record, then crashes before committing its offset. What happens after restart?
+  choices:
+  - Kafka deletes the partition after the crash
+  - The record is lost for good
+  - The record is processed again
+  - The producer must resend it from its own log
+  answer: 2
+  why: The restarted consumer resumes at the last committed offset, so the record repeats. This is at-least-once
+    delivery, so processing should be idempotent.
+- q: Retention is 7 days. A consumer group reads a message on day 1. What happens on day 3?
+  choices:
+  - It is deleted when the group commits its offset, as the read is complete
+  - The message is still stored, and a new group can read it
+  - The message is already deleted because a group read it on day 1
+  - The message moves to another topic after one day
+  answer: 1
+  why: Kafka keeps events by retention rules, not by who read them. That is what allows replay and many
+    independent groups.
+- q: One key (a celebrity user) produces 40 percent of events in a 6-partition topic. What limits throughput?
+  choices:
+  - The name of the consumer group
+  - The retention time of the topic
+  - The number of brokers in the cluster
+  - The single partition that holds that key, read by one consumer
+  answer: 3
+  why: All records of one key land in one partition, which only one consumer in a group can read. Adding
+    consumers does not help.
+- q: Replication factor 3, min.insync.replicas=2, producer acks=all. One broker fails. What happens to
+    writes?
+  choices:
+  - They continue, since 2 in-sync copies remain
+  - They continue but acknowledged data may be lost
+  - Kafka switches to acks=0
+  - They stop until the broker returns
+  answer: 0
+  why: Two replicas are still in sync, which meets the minimum, so writes succeed and acknowledged data
+    lives on 2 brokers.

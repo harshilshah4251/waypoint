@@ -1,0 +1,104 @@
+title: Scaling data
+summary: Copy data with replication, split it with sharding, decide what consistency you need, then scale
+  reads, scale writes, and keep many users from taking the same item.
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - sqlite3
+lessons:
+- slug: a-replication
+  title: 'Replication: primary-replica, multi-primary, quorums, and lag'
+  notebook: lessons/a-replication.ipynb
+  quiz: quizzes/a-replication.yml
+  minutes: 30
+  summary: Keep copies of data on several servers. You measure stale reads and lost writes from lag, conflicts
+    from clock skew, and why R + W > N makes quorum reads see the latest write.
+  goal: Compare primary-replica, multi-primary and leaderless replication, and compute what a quorum guarantees.
+  try_it:
+  - 'Predict first: set `MEAN_LAG_MS = 200`. Does the stale-read curve at 100 ms go up or down? Run and
+    check.'
+  - In the quorum cell, try `N = 5`, `W = 3`, `R = 3`. Which cases read the latest write every time?
+  - In the clock-skew cell, set `GAP_MS = 20`. How often does last-write-wins pick the wrong write now?
+  used_later: 'Used later in: Sharding, CAP and consistency, Scaling reads, and the fail-over lesson in
+    module 06.'
+- slug: b-sharding-consistent-hashing
+  title: Sharding, partition keys, hot keys, and consistent hashing
+  notebook: lessons/b-sharding-consistent-hashing.ipynb
+  quiz: quizzes/b-sharding-consistent-hashing.yml
+  minutes: 35
+  summary: Split one big dataset across servers. You compare range and hash partitioning, tame a hot key,
+    and measure how consistent hashing with virtual nodes moves less data than hash-mod-N.
+  goal: Choose a partition key, predict which shard gets hot, and explain how consistent hashing limits
+    data movement when servers are added.
+  try_it:
+  - 'Predict first: set `N_SHARDS = 8` in the range-vs-hash cell. Does the busiest range shard get busier
+    or calmer than with 4? Run and check.'
+  - In the hot-key cell, set `SALT_BUCKETS = 32`. What happens to the busiest shard, and what does a read
+    of the hot key now cost?
+  - In the ring cell, change `VNODES_LIST` to `[1, 5, 25, 250]`. At what count is the biggest-to-smallest
+    ratio under 1.5?
+  used_later: 'Builds on: DynamoDB and Cassandra (module 02). Used later in: CAP and consistency, Scaling
+    writes, Redis (module 04) and Kafka partitions (module 05).'
+- slug: c-cap-consistency
+  title: CAP, PACELC, and consistency models
+  notebook: lessons/c-cap-consistency.ipynb
+  quiz: quizzes/c-cap-consistency.yml
+  minutes: 35
+  summary: Learn what a network partition forces you to give up, what you trade even without one, and
+    how strong, linearizable, read-your-writes, monotonic and eventual reads differ in a simulation.
+  goal: State CAP and PACELC correctly, and choose a consistency model for a feature from the stale reads
+    it can tolerate and the latency it can afford.
+  try_it:
+  - 'Predict first: set `PARTITION = (300, 700)` in the CAP cell. How many reads does the CP system reject?
+    Run and check.'
+  - In the PACELC cell, move the third region from 140 ms to 40 ms. Which write latencies change, and
+    which do not?
+  - In the policies cell, set `MEAN_LAG_MS = 400`. Which of the four policies gets worse, and which stays
+    at zero?
+  used_later: 'Used later in: Scaling reads, "Many users, one item: locks and holds", coordination services
+    (module 07), and the worked designs.'
+- slug: d-scaling-reads
+  title: Scaling reads
+  notebook: lessons/d-scaling-reads.ipynb
+  quiz: quizzes/d-scaling-reads.yml
+  minutes: 35
+  summary: 'The read ladder: index, cache, replicas, CDN and denormalized read models. You see a query
+    plan, compute the load per node, and compare a join with a pre-computed feed.'
+  goal: Climb the read-scaling ladder in order and compute the load each step removes.
+  try_it:
+  - 'Predict first: set `NODE_LIMIT = 2_000`. How many replicas does the 0.9 cache setup need? Try the
+    replica count in the table.'
+  - Set `FOLLOWEES = 20`. At how many opens per day does pre-computing stop being worth it?
+  - Set `LAG_MS = 1000` and read the staleness lines. What fix from the text would you add?
+  used_later: 'Used later in: caching (module 04), and the URL shortener, news feed and video upload and
+    streaming designs.'
+- slug: e-scaling-writes
+  title: Scaling writes
+  notebook: lessons/e-scaling-writes.ipynb
+  quiz: quizzes/e-scaling-writes.yml
+  minutes: 35
+  summary: Sharding, batching, write-behind buffers and split counters. You see a hot key overload a shard,
+    a batch-size curve, and a buffer cut writes 100 times.
+  goal: Spread writes across nodes and say what each method costs in delay or safety.
+  try_it:
+  - 'Predict first: set `HOT_SHARE = 0.0`. How close to even is the busiest shard? Run and check.'
+  - Set `SPLIT = 2`. How much of the hot-key overload is left?
+  - Set `FIXED_MS = 5` for a slower disk. At which batch size do you reach 20,000 rows/s?
+  used_later: 'Used later in: Kafka (module 05), and the chat app, trending items and click counting designs.'
+- slug: f-contention
+  title: 'Many users, one item: locks and holds'
+  notebook: lessons/f-contention.ipynb
+  quiz: quizzes/f-contention.yml
+  minutes: 35
+  summary: Pessimistic locks, optimistic version numbers, TTL locks and holds. A small scheduler simulation
+    sells 20 seats to 200 buyers and counts double bookings.
+  goal: Prevent double booking and say what each protection costs.
+  try_it:
+  - 'Predict first: set `N_SEATS = 200`. Do the naive double bookings go up or down? Run and check.'
+  - Set `HOLD_TTL = 60`. Do holds still finish all payments? What changes in the rounds column?
+  - In the lock sale, change `0.15` to `0.0`. How many double bookings does the lock-only version have
+    now?
+  used_later: 'Used later in: Redis locks (module 04), coordination services (module 07), and the ticket
+    booking and ride matching designs.'

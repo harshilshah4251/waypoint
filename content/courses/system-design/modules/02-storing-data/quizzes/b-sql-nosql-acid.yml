@@ -1,0 +1,55 @@
+questions:
+- q: A transfer debits account A, then the server crashes before it credits account B. Which ACID promise
+    prevents the lost coins?
+  choices:
+  - Consistency of the index
+  - Isolation
+  - Atomicity
+  - Durability
+  answer: 2
+  why: Atomicity means all steps of the transaction happen or none do. After the crash the debit is undone.
+- q: Two clients read a balance of 100, each add 10, and each write 110. What went wrong?
+  choices:
+  - 'A lost update: isolation was not enough for a read-then-write'
+  - The database must be changed to a key-value store
+  - Durability was broken, because the write was lost after it was acknowledged
+  - Atomicity was broken, because a crash stopped the update in the middle
+  answer: 0
+  why: Each write overwrote the other. Fix it with an atomic `coins = coins + 10`, a version check with
+    retry, or a stronger isolation level.
+- q: Which workload fits a wide-column store best?
+  choices:
+  - Friends of friends, five hops deep, over a very large social graph
+  - Messages of one chat, read newest first, at a huge write rate
+  - A one-row configuration file read at start-up by a few services
+  - A bank ledger that needs multi-table transactions
+  answer: 1
+  why: A wide-column store keeps the rows of one partition together and sorted, and it spreads partitions
+    across many servers.
+- q: What is the usual default storage choice in a design discussion?
+  choices:
+  - A graph database, because all data is linked in some way
+  - A key-value store, because it is the fastest of all the database types
+  - A relational database, plus a specialized store when a requirement needs it
+  - A document store, because it has no schema to manage and no joins to plan
+  answer: 2
+  why: A relational database gives joins, constraints and transactions, and one node handles more than
+    most products need.
+- q: How does a database keep a committed write after a power cut?
+  choices:
+  - It copies every write to a replica before it replies, and nothing else
+  - It forces a write-ahead log record to storage before saying committed
+  - It keeps all of the data in CPU cache
+  - It rejects writes whenever the power is unstable
+  answer: 1
+  why: The sequential log is forced to disk before the commit is acknowledged. After a crash, the database
+    replays the log.
+- q: Why can a document store read an order and its line items in one lookup?
+  choices:
+  - The line items are nested inside the order document
+  - It uses a faster disk than a relational database does
+  - It caches every order in memory ahead of time
+  - It skips constraints and indexes on all reads
+  answer: 0
+  why: Nesting stores data that is read together in one record. The price is that queries across many
+    documents have no cheap path.

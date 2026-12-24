@@ -12,11 +12,11 @@ questions:
   choices:
   - '[0.866, -0.5]'
   - '[0.5, 0.866]'
-  - '[0.866, 0.5]'
   - '[1.0, 0.5]'
-  answer: 2
-  why: The result is [cos 30, sin 30] = [0.866, 0.5]. The second choice swaps the two. The last choice
-    is a clockwise turn.
+  - '[0.866, 0.5]'
+  answer: 3
+  why: The result is [cos 30, sin 30] = [0.866, 0.5]. The vector [0.5, 0.866] swaps the two. The vector
+    [0.866, -0.5] is a clockwise turn.
 - q: For a rotation matrix R, what do you get from `R.T @ R`?
   choices:
   - The identity matrix
@@ -38,19 +38,19 @@ questions:
     the turn, [-2, 6] shifts first, and [0, 2] forgets the shift.
 - q: The scaling matrix `[[2, 0], [0, 1]]` acts on `[3, 5]`. What is the result?
   choices:
-  - '[6, 5]'
   - '[3, 10]'
+  - '[6, 5]'
   - '[6, 10]'
   - '[5, 5]'
-  answer: 0
+  answer: 1
   why: 'Row 1: 2*3 + 0*5 = 6. Row 2: 0*3 + 1*5 = 5. The first number doubles because the first diagonal
     entry is 2.'
 - q: Which matrix undoes a 30 degree counter-clockwise rotation?
   choices:
-  - A rotation by 30 degrees again
-  - The scaling matrix with 1/30 on the diagonal
   - A rotation by -30 degrees (the transpose)
+  - The scaling matrix with 1/30 on the diagonal
+  - A rotation by 30 degrees again
   - A rotation by 330 degrees clockwise
-  answer: 2
+  answer: 0
   why: Turning by -30 deg cancels a 30 deg turn. A second 30 deg turn gives 60 deg. A 330 deg clockwise
     turn ends at -330 deg, which is +30 deg and not back at the start.

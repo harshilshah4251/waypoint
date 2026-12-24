@@ -4,7 +4,7 @@ Guide for AI coding agents working on Waypoint. Read this, `README.md`, `CONTRIB
 
 ## What this is
 
-A static site generator for courses. Each course is Jupyter notebooks plus YAML. The output in `dist/` is plain HTML. Code cells run in the reader's browser with Pyodide.
+A static site generator for courses. Each course is Jupyter notebooks plus YAML. The output in `dist/` is plain HTML. Code cells run in the reader's browser with Pyodide. Courses without code are fine: a text module uses `runtime: {kind: static}` and teaches with prose, figures, worked examples and quizzes.
 
 ## Layout
 

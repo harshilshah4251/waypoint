@@ -29,27 +29,27 @@ questions:
   choices:
   - about 0.10
   - about 0.80
-  - about 0.20
   - about 0.40
-  answer: 2
+  - about 0.20
+  answer: 3
   why: 1 / (2 x 2.507) = 0.199. A wider bell is lower, because the total area stays 1. With std 1 the
     peak is about 0.40.
 - q: A robot adds independent noise with std 0.1 m to its position on each of 100 steps. What is the std
     of the total noise after 100 steps?
   choices:
-  - 10.0 m
-  - 0.1 m
   - 1.0 m
+  - 0.1 m
+  - 10.0 m
   - 0.5 m
-  answer: 2
+  answer: 0
   why: 'Variances add: 100 x 0.01 = 1.0. The std is the square root of 1.0, which is 1.0 m. The value
     10.0 adds the stds (100 x 0.1).'
 - q: Why does the variance formula square the distances from the mean?
   choices:
-  - Distances above and below the mean would cancel if they were just added
-  - It converts meters to seconds
   - Squaring makes the numbers smaller
+  - It converts meters to seconds
+  - Distances above and below the mean would cancel if they were just added
   - numpy cannot add negative numbers
-  answer: 0
+  answer: 2
   why: Plain distances sum to zero around the mean. Squares are all positive, so they add up to a real
     measure of spread.

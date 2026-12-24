@@ -1,0 +1,86 @@
+title: Reliability
+summary: Availability in nines and error budgets, redundancy and fail-over, timeouts and retries, circuit
+  breakers and load shedding, and idempotency.
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - sqlite3
+lessons:
+- slug: a-availability-nines-slo
+  title: Availability in nines, SLIs, SLOs and error budgets
+  notebook: lessons/a-availability-nines-slo.ipynb
+  quiz: quizzes/a-availability-nines-slo.yml
+  minutes: 30
+  summary: Availability is a percentage of time a service works. You turn nines into minutes of downtime,
+    combine components in series and in parallel, and spend an error budget.
+  goal: Convert an availability target into allowed downtime, compute the availability of components in
+    series and in parallel, and explain SLI, SLO, SLA and error budget.
+  try_it:
+  - 'Predict first: set `N_SERIES = 10`. Is the chain still above 99 percent?'
+  - Change `A_PART` to `0.99`. How many parallel copies reach four nines?
+  - Set `SLO = 0.9999`. Does the same incident list still fit?
+  used_later: 'Used later in: Redundancy and fail-over, Circuit breakers, Monitoring (module 07), and
+    every worked design that states an availability target.'
+- slug: b-redundancy-failover-rpo-rto
+  title: 'Redundancy and fail-over: active-passive, active-active, multi-region, RPO and RTO'
+  notebook: lessons/b-redundancy-failover-rpo-rto.ipynb
+  quiz: quizzes/b-redundancy-failover-rpo-rto.yml
+  minutes: 32
+  summary: Spare copies keep a service up when a part fails. You time a fail-over, count writes lost to
+    replication lag, and compare the three layouts.
+  goal: Explain active-passive, active-active and multi-region layouts, and compute the recovery time
+    (RTO) and data loss (RPO) of a fail-over.
+  try_it:
+  - 'Predict first: set `INTERVAL = 0.5` and `MISSED = 3`. How much does RTO fall, and what false alarms
+    could that cause?'
+  - Set `LAG_MEAN = 0.5`. What is the new mean loss?
+  - Set `FAILS_PER_YEAR = 12`. Which layouts stay under the four-nines line?
+  used_later: 'Builds on: Replication (module 03). Used later in: Timeouts and retries, Circuit breakers,
+    and the multi-region parts of the worked designs.'
+- slug: c-timeouts-retries-backoff-jitter
+  title: Timeouts, retries with exponential backoff and jitter, and retry storms
+  notebook: lessons/c-timeouts-retries-backoff-jitter.ipynb
+  quiz: quizzes/c-timeouts-retries-backoff-jitter.yml
+  minutes: 35
+  summary: Every remote call needs a time limit and a careful retry rule. You simulate an outage and see
+    how plain retries make it worse and jittered backoff lets the server recover.
+  goal: Choose timeouts, write a retry schedule with exponential backoff and jitter, and explain how retries
+    can cause a retry storm.
+  try_it:
+  - 'Predict first: set `MAX_RETRIES = 0`. How many requests succeed in the end?'
+  - Set `OUT_END = 16`. Which policy suffers most?
+  - Set `CAPACITY = 200`. Do the three policies come closer together?
+  used_later: 'Builds on: Queues and back pressure (module 05). Used later in: Circuit breakers and load
+    shedding, Idempotency, and Rate limiting (module 07).'
+- slug: d-circuit-breakers-bulkheads-load-shedding
+  title: Circuit breakers, bulkheads, load shedding and graceful degradation
+  notebook: lessons/d-circuit-breakers-bulkheads-load-shedding.ipynb
+  quiz: quizzes/d-circuit-breakers-bulkheads-load-shedding.yml
+  minutes: 35
+  summary: Four ways to stop one sick part from taking down the rest. You run a circuit breaker, a bulkhead
+    and a load shedder in small simulations.
+  goal: Explain how a circuit breaker, a bulkhead, load shedding and graceful degradation limit the spread
+    of a failure, and choose among them.
+  try_it:
+  - 'Predict first: set `OPEN_FOR = 3`, then `30`. Do calls to B go up or down with a shorter open time?'
+  - 'Give X a bulkhead of 5 slots: `simulate(False, pool_x=5, pool_y=25)`. What happens to X and Y?'
+  - Change `QUEUE_LIMIT` from 50 to 500. Does goodput stay near 100?
+  used_later: 'Used later in: Monitoring (module 07, what to alert on), and the video upload and streaming
+    and rate limiter service designs (degraded modes).'
+- slug: e-idempotency-deduplication
+  title: Idempotency and deduplication across retries
+  notebook: lessons/e-idempotency-deduplication.ipynb
+  quiz: quizzes/e-idempotency-deduplication.yml
+  minutes: 30
+  summary: A retried request must not do its work twice. You count double charges, then fix them with
+    an idempotency key stored in a SQLite table.
+  goal: Explain why retries need idempotent operations, design an idempotency key, and deduplicate messages
+    delivered more than once.
+  try_it:
+  - 'Predict first: set `P_LOST = 0.3`. How many extra dollars without a key?'
+  - In the SQLite cell, call `charge("k3", "alice", 10)` three times. What is the final balance?
+  - In the dedupe cell, change `balance += 5` to `balance = m`. Does the answer still depend on dedupe?
+  used_later: 'Builds on: Queues and streams and "Workflows that span services" (module 05). Used later
+    in: the ticket booking, chat app and click counting designs.'

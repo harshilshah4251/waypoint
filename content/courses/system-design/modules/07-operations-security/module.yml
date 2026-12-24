@@ -1,0 +1,86 @@
+title: Running services safely
+summary: Stateless services and scaling, API gateways and coordination services, monitoring and alerting,
+  rate limiting, and security basics.
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - sqlite3
+lessons:
+- slug: a-stateless-scaling-service-discovery
+  title: Stateless services, horizontal scaling, autoscaling and service discovery
+  notebook: lessons/a-stateless-scaling-service-discovery.ipynb
+  quiz: quizzes/a-stateless-scaling-service-discovery.yml
+  minutes: 33
+  summary: Servers that keep no state can be copied and replaced freely. You lose sessions with sticky
+    servers, run an autoscaler against a traffic spike, and watch a registry notice a dead instance.
+  goal: Explain why stateless servers scale horizontally, size an autoscaler from a target utilization,
+    and describe how clients find healthy instances.
+  try_it:
+  - 'Predict first: set `STARTUP = 1`. Does the spike still overload?'
+  - Set `TARGET = 0.4`. How do dropped requests and instance-minutes change?
+  - Set `TTL = 5`. How many requests go to the dead instance? What new risk appears?
+  used_later: 'Builds on: Load balancers (module 01). Used later in: API gateway and coordination services
+    (lesson B), and every worked design.'
+- slug: b-gateway-coordination
+  title: API gateway and coordination services
+  notebook: lessons/b-gateway-coordination.ipynb
+  quiz: quizzes/b-gateway-coordination.yml
+  minutes: 30
+  summary: What a gateway does for each request, and what ZooKeeper and etcd store, with consensus in
+    one paragraph. You build a gateway and a lease-based leader election with fencing tokens.
+  goal: Explain the gateway request path, why consensus stores hold only small facts, and how leases and
+    fencing tokens give safe leader election.
+  try_it:
+  - 'Predict first: set the gateway `burst` to 1. Which of the first four calls get through at t=0.0?'
+  - In the election cell, change B's `try_acquire` time from 11 to 5. What does B get? Why?
+  - Use `renew_every = ttls / 2`. How does the mean time without a leader change?
+  used_later: 'Builds on: "Many users, one item: locks and holds" (module 03) and "Workflows that span
+    services" (module 05). Used later in: the worked designs with one primary or owner server, such as
+    the collaborative document editor.'
+- slug: c-monitoring-golden-signals-alerting
+  title: 'Monitoring: metrics, logs, traces, the four golden signals and alerting'
+  notebook: lessons/c-monitoring-golden-signals-alerting.ipynb
+  quiz: quizzes/c-monitoring-golden-signals-alerting.yml
+  minutes: 32
+  summary: You cannot fix what you cannot see. You compute percentiles and the four golden signals from
+    a request log, read a trace, and compare alert rules.
+  goal: Tell metrics, logs and traces apart, compute the four golden signals, explain why percentiles
+    beat averages, and write alerts that page for symptoms.
+  try_it:
+  - 'Predict first: set `SLOW_FRACTION = 0.05`. Which moves more, the mean or the p99?'
+  - 'In the alert cell, make the spike last 30 minutes: `err[60:90] += 0.03`. Which rules fire, and when?'
+  - Change the `db query` span to 320 ms and shift the following spans. What does the trace show?
+  used_later: 'Builds on: Availability and SLOs (module 06). Used later in: the trending items and click
+    counting designs.'
+- slug: d-rate-limiting
+  title: Rate limiting algorithms and where to put them
+  notebook: lessons/d-rate-limiting.ipynb
+  quiz: quizzes/d-rate-limiting.yml
+  minutes: 28
+  summary: Fixed window, sliding log, sliding counter and token bucket on the same burst, and where a
+    limiter belongs in a system.
+  goal: Pick a rate-limiting algorithm and a place for it, and say what happens when the limiter store
+    fails.
+  try_it:
+  - 'Predict first: move the second half of the burst to `10.05`. How many requests does each algorithm
+    allow? Run and check.'
+  - Change the token bucket capacity to 20 while keeping the same refill rate. How big is the burst?
+  - Set `LIMIT = 5` in the burst model. How many of the 20 requests does each algorithm allow?
+  used_later: 'Builds on: Redis (module 04). Used later in: the rate limiter service design and the in-memory
+    rate limiter (module 10).'
+- slug: e-security-basics
+  title: Security basics
+  notebook: lessons/e-security-basics.ipynb
+  quiz: quizzes/e-security-basics.yml
+  minutes: 35
+  summary: TLS, encryption at rest, authentication versus authorization, input validation, parameterized
+    queries, least privilege and secrets.
+  goal: Apply the basic security rules to a design and show why each stops a real attack.
+  try_it:
+  - 'Predict first: change `rounds=2000` to `rounds=1`. Do the digests change? Run and check.'
+  - Change `alphabet` to `62`. How long does an 8-character guess take with a slow hash?
+  - Add a role `support` that may only `read_users`. What does `can("support", "write_orders")` print?
+  used_later: 'Builds on: API design (module 01). Used later in: every worked design that stores user
+    data.'

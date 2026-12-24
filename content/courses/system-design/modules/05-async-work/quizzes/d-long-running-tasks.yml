@@ -1,0 +1,52 @@
+questions:
+- q: A video takes 8 minutes to convert. What should the upload request return?
+  choices:
+  - A 500 error, since the work is too long
+  - 202 Accepted with a job id, right away
+  - Nothing until the conversion finishes, eight minutes later
+  - The converted video in the response body
+  answer: 1
+  why: The request records the job and returns at once. The client then polls or listens for the result.
+- q: A worker crashes while holding a job. How does the job get done?
+  choices:
+  - It is lost, and the user must upload the file again to start a new job
+  - The client resends it after it times out, with a new job id
+  - The queue deletes it after the crash
+  - The lease expires, the job becomes visible again and another worker takes it
+  answer: 3
+  why: A lease (visibility timeout) hides the job only for a limited time. Without a finish signal it
+    comes back.
+- q: What does a heartbeat let you do?
+  choices:
+  - Encrypt the job data between the worker and the queue on each beat
+  - Remove the queue from the design
+  - Use a short lease and still keep it alive for slow jobs
+  - Skip retries for jobs that run a long time
+  answer: 2
+  why: The worker extends the lease while it is alive, so a crash is noticed within one short lease, and
+    a healthy slow job is not taken twice.
+- q: A job fails every time and crashes workers. What stops an endless loop?
+  choices:
+  - A longer lease for each attempt
+  - More workers to share the failing job
+  - Polling the queue faster than before
+  - A maximum attempt count and a dead-letter queue
+  answer: 3
+  why: After the cap, the job moves to a dead-letter queue where people can inspect it. Alert on its size.
+- q: Delivery is at-least-once. What must a job be?
+  choices:
+  - Idempotent, so running it twice does no harm
+  - Run by one worker only, never by two
+  - Encrypted at rest and in transit between the queue and the worker
+  - Short enough to finish in one lease
+  answer: 0
+  why: A job may run again after a lease expiry. Output keyed by job id, and a check for done work, make
+    repeats safe.
+- q: A client polls an 8-minute job every second. About how many requests is that?
+  choices:
+  - 4,800
+  - '480'
+  - '8'
+  - '48'
+  answer: 1
+  why: 8 minutes = 480 seconds, so 480 polls. Backoff to a 15 s cap would take roughly 40.

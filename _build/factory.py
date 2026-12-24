@@ -9,9 +9,12 @@ Content format (see CONTRIBUTING.md):
   content/courses/<course>/vendor/<Project>/...  third-party code the notebooks import, with its licence
 """
 import base64
+import collections
 import hashlib
 import html
 import json
+import os
+import random
 import re
 import shutil
 from pathlib import Path
@@ -22,6 +25,28 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content" / "courses"
 DIST = ROOT / "dist"
+
+
+def site_config():
+    cfg_file = ROOT / "site.yml"
+    return (yaml.safe_load(cfg_file.read_text()) or {}) if cfg_file.exists() else {}
+
+
+def analytics_tag():
+    """Cloudflare Web Analytics beacon, only when site.yml or WAYPOINT_CF_TOKEN sets a token."""
+    cfg_file = ROOT / "site.yml"
+    cfg = yaml.safe_load(cfg_file.read_text()) or {} if cfg_file.exists() else {}
+    token = os.environ.get("WAYPOINT_CF_TOKEN") or ((cfg.get("analytics") or {}).get("cloudflare_token") or "")
+    token = str(token).strip()
+    if not token:
+        return ""
+    if not re.fullmatch(r"[0-9a-f]{32}", token):
+        raise SystemExit("site.yml analytics.cloudflare_token must be the 32-character hex token Cloudflare shows")
+    beacon = json.dumps({"token": token}).replace('"', "&quot;")
+    return f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{beacon}"></script>'
+
+
+ANALYTICS = analytics_tag()
 HUES = ["blue", "orange", "teal", "violet", "amber", "pink"]
 VENDOR_MOUNT = "/opt/PythonRobotics"
 # Notebooks import PythonRobotics from ../PythonRobotics; the browser mounts it here.
@@ -40,7 +65,20 @@ ARROW = '<svg class="arr" width="14" height="14" viewBox="0 0 14 14" aria-hidden
 from urllib.parse import quote
 
 AI_LINKS = [("Ask Claude", "https://claude.ai/new?q="), ("Ask ChatGPT", "https://chatgpt.com/?q=")]
-PROMPT_LIMIT = 3500   # characters of prompt text; long links get cut off by browsers and sites
+PROMPT_LIMIT = 3500   # characters of prompt text for the copy button
+ENCODED_LIMIT = 4000  # characters of the percent-encoded prompt in a link; long links get cut off
+
+
+ORDINAL_RE = re.compile(r"\b(first|second|third|fourth|last|other)\s+(choice|option|answer)\b", re.I)
+
+
+def check_quiz(path, questions):
+    """Choices are shuffled on the page, so a `why` must name choices by text, never by position."""
+    for i, q in enumerate(questions, 1):
+        if not 0 <= q["answer"] < len(q["choices"]):
+            raise SystemExit(f"{path} question {i}: answer index out of range")
+        if ORDINAL_RE.search(q.get("why", "")):
+            raise SystemExit(f"{path} question {i}: `why` names a choice by position: {ORDINAL_RE.search(q['why']).group(0)!r}")
 
 
 def plain(md_text):
@@ -49,12 +87,13 @@ def plain(md_text):
     t = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", t)
     t = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", t)
     t = re.sub(r"^\s*\|?[-:| ]+\|?\s*$", "", t, flags=re.M)
-    t = re.sub(r"[*_`#>]", "", t)
+    t = re.sub(r"\*\*|__", "", t)
+    t = re.sub(r"[`#>]", "", t)
     t = re.sub(r"[ \t]+", " ", t)
     return re.sub(r"\n{2,}", "\n", t).strip()
 
 
-def tutor_prompt(course, m, L=None):
+def tutor_prompt(course, m, L=None, limit=PROMPT_LIMIT):
     head = [f"I am learning the {course['title']} course, module {m['num']} {m['title']}."]
     if L is not None:
         head.append(f"Lesson {m['num']}.{L['index'] + 1:02d}: {L['title']}.")
@@ -62,15 +101,18 @@ def tutor_prompt(course, m, L=None):
             head.append(f"Goal: {L['goal']}")
         body = "\n".join(plain(c["text"]) for c in L["cells"] if c["type"] == "md")
         code = next((c["code"] for c in L["cells"] if c["type"] == "code" and not c.get("setup")), "")
+        code = "\n".join(x for x in code.splitlines() if "sys.path" not in x).strip()
     else:
         head.append(m["summary"])
         body = "Lessons:\n" + "\n".join(f"{m['num']}.{k + 1:02d} {x['title']}" for k, x in enumerate(m["lessons"]))
         code = ""
-    ask = ("Be my tutor for this material. I am a programmer with no robotics background. "
+    ask = (f"Be my tutor for this material. I am a programmer with no {course['title']} background. "
            "Explain from first principles, define every term and symbol the first time you use it, "
            "and use tiny numeric examples before formulas. Ask me what I want to understand first.")
-    tail = f"\n\n{ask}\n\nThe lesson builds on PythonRobotics (github.com/AtsushiSakai/PythonRobotics)."
-    room = PROMPT_LIMIT - len(" ".join(head)) - len(tail) - 60
+    src = (course.get("credits") or [{}])[0]
+    based = f"\n\nThe course builds on {src['name']} ({src['url']})." if src.get("name") and src.get("url") else ""
+    tail = f"\n\n{ask}{based}"
+    room = limit - len(" ".join(head)) - len(tail) - 60
     if code:
         code = code[: max(0, min(900, room // 3))]
         room -= len(code)
@@ -82,7 +124,12 @@ def tutor_prompt(course, m, L=None):
 
 def ask_links(course, m, L=None):
     prompt = tutor_prompt(course, m, L)
-    q = quote(prompt, safe="")
+    short, limit = prompt, PROMPT_LIMIT
+    q = quote(short, safe="")
+    while len(q) > ENCODED_LIMIT and limit > 800:
+        limit -= 250
+        short = tutor_prompt(course, m, L, limit)
+        q = quote(short, safe="")
     links = "".join(f'<a class="btn btn-secondary btn-sm ask-ai" href="{base}{q}" target="_blank" rel="noopener noreferrer">{label}</a>'
                     for label, base in AI_LINKS)
     # Gemini has no documented way to prefill a prompt, so the button also copies it for pasting.
@@ -290,6 +337,28 @@ def minutes_for(cells):
     return max(5, round(words / 180 + code * 1.5))
 
 
+def clean_cells(L):
+    """Drop what the lesson page already shows: the notebook's own title, goal and course line, and a markdown
+    'Try it' section when module.yml supplies the Try it list."""
+    cells = L["cells"]
+    first = next((c for c in cells if c["type"] == "md" and c["text"].strip()), None)
+    if first is not None and re.match(r"\s*# ", first["text"]):
+        paras = re.split(r"\n\s*\n", first["text"].strip())
+        keep = [paras[0].split("\n", 1)[1].strip() if "\n" in paras[0] else ""]
+        for p in paras[1:]:
+            if L.get("goal") and p.lstrip().startswith("**Goal:**"):
+                continue
+            if re.match(r"\s*Part of the Waypoint course\b", p):
+                continue
+            keep.append(p)
+        first["text"] = "\n\n".join(p for p in keep if p)
+    if L.get("try_it"):
+        for c in cells:
+            if c["type"] == "md":
+                c["text"] = re.sub(r"^## Try it[ \t]*\n.*?(?=^#{1,2} |\Z)", "", c["text"], flags=re.M | re.S)
+    L["cells"] = [c for c in cells if c["type"] != "md" or c["text"].strip()]
+
+
 def load_course(cdir):
     course = yaml.safe_load((cdir / "course.yml").read_text())
     course["slug"] = cdir.name
@@ -306,9 +375,12 @@ def load_course(cdir):
             for L in meta["lessons"]:
                 cells = nb_cells(mdir / L["notebook"])
                 quiz = yaml.safe_load((mdir / L["quiz"]).read_text())["questions"] if L.get("quiz") else []
+                check_quiz(mdir / L["quiz"], quiz) if quiz else None
                 lessons.append({**L, "cells": cells, "quiz": quiz, "notebook_path": mdir / L["notebook"]})
         else:
             for L in split_lessons(nb_cells(mdir / meta["notebook"]), meta.get("split", {"level": 1}), meta["title"]):
+                # Notebook numbering ("3.", "Part 2.") disagrees with the site's lesson numbers.
+                L["title"] = re.sub(r"^(Part \w+|\d+[a-z]?)[.:]\s+", "", L["title"])
                 L["quiz"] = []
                 L["notebook_path"] = mdir / meta["notebook"]
                 lessons.append(L)
@@ -322,6 +394,7 @@ def load_course(cdir):
             seen.add(slug)
             L["slug"], L["index"] = slug, k
             L["title"] = re.sub(r"`", "", L["title"])
+            clean_cells(L)
             L.setdefault("minutes", minutes_for(L["cells"]))
         local_only_marks(lessons, cdir / "vendor" / "PythonRobotics", runtime.get("kind"), runtime.get("unsupported", []))
         mod["lessons"] = lessons
@@ -383,18 +456,20 @@ def page(site, title, depth, desc, crumbs, body, current_mod=None, current_lesso
 <script>(function(){{var t;try{{t=localStorage.getItem("waypoint.theme")}}catch(e){{}}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}})();</script>
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
+<meta name="robots" content="noai, noimageai">
 <link rel="preload" href="{up}assets/fonts/OverusedGrotesk-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/app.css">
 {kx}
 <script defer src="{up}assets/site.js"></script>
 {rn}
+{ANALYTICS}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <a class="brand" href="{up}index.html">{MARK}<span>Waypoint</span></a>
   <nav class="crumbs" aria-label="Breadcrumb">{crumb_html}</nav>
-  <button class="theme-toggle" type="button" aria-label="Switch dark or light mode" title="Dark or light mode"><svg class="i-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Dark or light mode"><svg class="i-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   <button class="side-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
 </header>
 <div class="shell">
@@ -475,8 +550,8 @@ def module_page(site, course, mods, m):
         for k, L in enumerate(m["lessons"]))
     nb = m.get("notebook")
     dl = f'<a class="btn btn-secondary btn-sm" href="notebook.ipynb" download>Download notebook</a>' if nb else ""
-    body = f"""<section class="card intro hue-{hue(m['index'])}" data-progress-module="{course['slug']}/{m['folder']}" data-total="{len(m['lessons'])}">
-      <p class="label"><span class="num boxed">{m['num']}</span> Module {m['index']} of {len(mods) - 1}</p>
+    body = f"""<section class="card intro hue-{hue(m['index'])}">
+      <p class="label"><span class="num boxed">{m['num']}</span> Module {m['num']} of {mods[-1]['num']}</p>
       <h1 class="lesson-title">{esc(m['title'])}</h1>
       <p class="lesson-goal">{esc(m['summary'])}</p>
       <div class="course-progress" data-progress-module="{course['slug']}/{m['folder']}" data-total="{len(m['lessons'])}">
@@ -583,6 +658,44 @@ def prelude_for(m, L):
     return [earlier[0]["code"]] + list(reversed(picked))
 
 
+PINNED_RE = re.compile(r"^(all|both|none|neither)\b.*\b(above|them|these|those|options)\b", re.I)
+
+
+def shuffle_quiz(key, questions):
+    """Return (question, answer index) per question with the choices in a seeded order, so file order does not
+    leak the answer. Each right answer takes the slot used least so far in the quiz (ties broken by seed),
+    never the slot of the question before or after it."""
+    def rng_for(tag):
+        return random.Random(int(hashlib.sha1(f"{key}/{tag}".encode()).hexdigest()[:12], 16))
+
+    pinned = {qi for qi, q in enumerate(questions) if any(PINNED_RE.match(str(c).strip()) for c in q["choices"])}
+    slot_of = {qi: questions[qi]["answer"] for qi in pinned}
+    counts = collections.Counter(slot_of.values())
+    rng = rng_for("targets")
+    prev = None
+    for qi, q in enumerate(questions):
+        if qi in pinned:
+            prev = slot_of[qi]
+            continue
+        avoid = {prev, slot_of.get(qi + 1)}
+        allowed = [k for k in range(len(q["choices"])) if k not in avoid] or list(range(len(q["choices"])))
+        low = min(counts[k] for k in allowed)
+        slot = rng.choice([k for k in allowed if counts[k] == low])
+        slot_of[qi] = prev = slot
+        counts[slot] += 1
+    out = []
+    for qi, q in enumerate(questions):
+        if qi in pinned:
+            out.append((q, q["answer"]))
+            continue
+        slot, right = slot_of[qi], q["answer"]
+        choices = list(q["choices"])
+        others = [c for i, c in enumerate(choices) if i != right]
+        rng_for(f"q{qi}").shuffle(others)
+        out.append(({**q, "choices": others[:slot] + [choices[right]] + others[slot:]}, slot))
+    return out
+
+
 def lesson_page(site, course, mods, m, L, img_out):
     k = L["index"]
     ids = set()
@@ -590,8 +703,22 @@ def lesson_page(site, course, mods, m, L, img_out):
     img_out.mkdir(parents=True, exist_ok=True)
     for c in L["cells"]:
         if c["type"] == "md":
-            if c["text"].strip():
-                parts.append(f'<div class="prose">{md(c["text"], ids)}</div>')
+            text, log = c["text"], None
+            lm = re.search(r"^#{2,3} My log[ \t]*\n(.*?)(?=^#{1,3} |\Z)", text, flags=re.M | re.S)
+            if lm and "|" not in lm.group(1):
+                lm = None
+            if lm:
+                text, log = text[:lm.start()] + text[lm.end():], lm.group(1)
+            if text.strip():
+                parts.append(f'<div class="prose">{md(text, ids)}</div>')
+            if log is not None:
+                rows = [r.strip().strip("|").split("|")[0].strip() for r in log.splitlines() if r.strip().startswith("|")]
+                rows = [r for r in rows if r and r != "Question" and not set(r) <= set("-: ")]
+                key = f'{course["slug"]}/{m["folder"]}/{L["slug"]}'
+                fields = "".join(
+                    f'<label class="log-field"><span>{esc(r)}</span><textarea rows="2" data-key="{esc(key)}/{k}"></textarea></label>'
+                    for k, r in enumerate(rows))
+                parts.append(f'<section class="my-log"><h3 id="my-log">My log</h3><p class="log-note">Saved in this browser only.</p>{fields}</section>')
             continue
         if c.get("setup"):
             hidden.append(c["code"])
@@ -605,24 +732,31 @@ def lesson_page(site, course, mods, m, L, img_out):
         n += 1
         parts.append(cell_html(c, n, "img/", names))
     toc = [(html.unescape(re.sub(r"<.*?>", "", inner)), hid) for hid, inner in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', "".join(parts))]
+    if not toc:
+        toc = [(html.unescape(re.sub(r"<.*?>", "", inner)), hid) for hid, inner in re.findall(r'<h3 id="([^"]+)">(.*?)</h3>', "".join(parts))]
+    toc = [t for t in toc if t[1] != "my-log" and not t[0].startswith("My log")]
+    seen_toc = set()
+    toc = [t for t in toc if not (t[0] in seen_toc or seen_toc.add(t[0]))]
     rt = m["runtime"]
     try_html = ""
     if L.get("try_it"):
         scratch = cell_html({"code": "# Your turn. Cells above run first, so their variables exist here.\n"
                                      "# Try an idea from the list, then press Run (or Shift and Enter).\n", "text": ""}, 0, "", [], scratch=True)
         try_html = f'<section class="try" id="try" aria-labelledby="try-h"><h2 id="try-h">Try it</h2><ol>{"".join(f"<li>{md(x)}</li>" for x in L["try_it"])}</ol>{scratch}</section>'
-        toc.append(("Try it", "try"))
+        if "Try it" not in {t[0] for t in toc}:
+            toc.append(("Try it", "try"))
     quiz_html = ""
     if L["quiz"]:
         qs = []
-        for qi, q in enumerate(L["quiz"]):
+        shuffled = shuffle_quiz(f'{course["slug"]}/{m["folder"]}/{L["slug"]}', L["quiz"])
+        for qi, (q, answer) in enumerate(shuffled):
             choices = "".join(
                 f'<label class="choice"><input type="radio" name="q{qi}" value="{ci}"><span class="ctext">{inline(ch)}</span></label>'
                 for ci, ch in enumerate(q["choices"]))
-            qs.append(f"""<fieldset class="q" data-answer="{q['answer']}">
+            qs.append(f"""<fieldset class="q" data-answer="{answer}">
           <legend><span class="qn">{qi + 1}</span><span class="qtext">{inline(q['q'])}</span></legend>
           <div class="choices">{choices}</div>
-          <div class="q-actions"><button type="button" class="btn btn-primary btn-sm q-check" disabled>Check answer</button><p class="q-feedback" aria-live="polite" hidden></p></div>
+          <div class="q-actions"><button type="button" class="btn btn-primary btn-sm q-check" disabled>Check answer</button><button type="button" class="text-button q-retry" title="Clear this question. Your score keeps your first answer." hidden>Try again</button><p class="q-feedback" role="status"></p></div>
           <div class="q-why" hidden>{md(q['why'])}</div>
         </fieldset>""")
         quiz_html = f'<section class="quiz" id="quiz" aria-labelledby="quiz-h" data-module="{course["slug"]}/{m["folder"]}/{L["slug"]}"><div class="quiz-head"><h2 id="quiz-h">Check yourself</h2><p class="quiz-score" aria-live="polite"></p></div>{"".join(qs)}</section>'
@@ -659,7 +793,7 @@ def lesson_page(site, course, mods, m, L, img_out):
         <div class="module-bar">
           {tags(f"{L['minutes']} min", f"{len(L['quiz'])} questions" if L['quiz'] else None)}
           {status}
-          <span class="bar-actions">{actions}<a class="btn btn-secondary btn-sm" href="notebook.ipynb" download>Notebook</a>{ask_links(course, m, L)}<button type="button" class="btn btn-secondary btn-sm mark-done" data-lesson="{course['slug']}/{m['folder']}/{L['slug']}" aria-pressed="false">Mark as done</button></span>
+          <span class="bar-actions">{actions}<a class="btn btn-secondary btn-sm" href="notebook.ipynb" download>{"Module notebook" if m.get("notebook") else "Notebook"}</a>{ask_links(course, m, L)}<button type="button" class="btn btn-secondary btn-sm mark-done" data-lesson="{course['slug']}/{m['folder']}/{L['slug']}" aria-pressed="false">Mark as done</button></span>
         </div>
       </header>
       <script type="application/json" id="py-config">{json.dumps(config).replace("</", "<\\/")}</script>
@@ -730,15 +864,54 @@ def write(path, text):
     path.write_text(text)
 
 
-def scrub_notebook(src, dst):
+def scrub_local(text):
+    return re.sub(r"(/local)?/home/[A-Za-z0-9_.-]+/[^\s\"'\]\\]*", "<local path>", text)
+
+
+STDLIB = set(getattr(__import__("sys"), "stdlib_module_names", ())) | {
+    "abc", "ast", "bisect", "collections", "copy", "csv", "dataclasses", "datetime", "enum", "functools", "hashlib",
+    "heapq", "io", "itertools", "json", "math", "os", "pathlib", "pickle", "queue", "random", "re", "sqlite3", "string",
+    "struct", "subprocess", "sys", "threading", "time", "typing", "uuid", "warnings", "zlib", "__future__", "concurrent",
+    "contextlib", "decimal", "fractions", "glob", "logging", "operator", "statistics", "textwrap", "unittest", "heapq"}
+PIP_NAMES = {"sklearn": "scikit-learn", "cv2": "opencv-python", "yaml": "pyyaml", "PIL": "pillow"}
+ROS_NAMES = {"rclpy", "launch", "launch_ros", "launch_testing", "sensor_msgs", "nav_msgs", "tf2_ros"}
+IMPORT_RE = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_][\w]*)", re.M)
+
+
+def run_locally_note(nb, m, course_dir):
+    """First cell of a downloaded notebook: the packages its code needs, and the PythonRobotics clone only when used."""
+    code = "\n".join("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code")
+    local_names = {"utils", "show_animation"}
+    vendor = course_dir / "vendor" / "PythonRobotics"
+    if vendor.exists():
+        local_names |= {p.name for p in vendor.iterdir() if p.is_dir()} | {p.stem for p in vendor.rglob("*.py")}
+    found = {n for n in IMPORT_RE.findall(code) if n not in STDLIB and n not in local_names}
+    rt = m["runtime"]
+    pkgs = set(rt.get("packages", [])) | set(rt.get("micropip", [])) | {PIP_NAMES.get(n, n) for n in found}
+    pkgs -= STDLIB
+    ros = {p for p in pkgs if p in ROS_NAMES or p.startswith(("ament", "rcl", "std_msgs", "geometry_msgs"))}
+    names = ", ".join([f"`{p}`" for p in sorted(pkgs - ros)] + (["ROS 2"] if ros else []))
+    note = "**Run this notebook on your computer.** You need Python 3" + (f" with {names}." if names else ".")
+    if "docker" in code.lower() or rt.get("kind") == "static":
+        note += " Some cells start other programs (for example Docker) and only run on your own machine."
+    if "PythonRobotics" in code:
+        note += (" Clone [PythonRobotics](https://github.com/AtsushiSakai/PythonRobotics) next to this notebook's "
+                 "folder, or change the `../PythonRobotics` path in the setup cell to where you cloned it.")
+    return note
+
+
+def scrub_notebook(src, dst, m=None, course_dir=None):
     nb = json.loads(src.read_text())
     for c in nb["cells"]:
-        c["source"] = scrub("".join(c["source"]))
+        c["source"] = scrub_local("".join(c["source"]))
         for o in c.get("outputs", []):
             if "text" in o:
-                o["text"] = scrub("".join(o["text"]))
+                o["text"] = scrub_local("".join(o["text"]))
+    nb.setdefault("metadata", {})["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
+    note = run_locally_note(nb, m, course_dir)
+    nb["cells"].insert(0, {"cell_type": "markdown", "metadata": {}, "source": note})
     dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text(scrub(json.dumps(nb, indent=1, ensure_ascii=False)))
+    dst.write_text(scrub_local(json.dumps(nb, indent=1, ensure_ascii=False)))
 
 
 def main():
@@ -750,6 +923,9 @@ def main():
     DIST.mkdir()
     shutil.copytree(ROOT / "assets", DIST / "assets")
     shutil.copy(ROOT / "_build" / "third_party" / "LICENSE-THIRD-PARTY.txt", DIST / "LICENSE-THIRD-PARTY.txt")
+    base_url = site_config().get("base_url")
+    for name in ("robots.txt", "_headers"):
+        shutil.copy(ROOT / "_build" / "static" / name, DIST / name)
     write(DIST / "index.html", catalog_page(site))
     write(DIST / "credits" / "index.html", credits_page(site))
     write(DIST / "contribute" / "index.html", contribute_page(site))
@@ -764,14 +940,20 @@ def main():
             if m["runtime"].get("vendor"):
                 write(out / "_runtime" / f"{m['folder']}.json", json.dumps(vendor_bundle(cdir, m["runtime"]["vendor"])))
             if m.get("notebook"):
-                scrub_notebook(m["dir"] / m["notebook"], mout / "notebook.ipynb")
+                scrub_notebook(m["dir"] / m["notebook"], mout / "notebook.ipynb", m, cdir)
             for L in m["lessons"]:
                 lout = mout / L["slug"]
                 write(lout / "index.html", lesson_page(site, course, mods, m, L, lout / "img"))
-                scrub_notebook(L["notebook_path"], lout / "notebook.ipynb")
+                scrub_notebook(L["notebook_path"], lout / "notebook.ipynb", m, cdir)
                 local = sum(1 for c in L["cells"] if c["type"] == "code" and c.get("local_only"))
                 report.append(f"{m['num']}.{L['index'] + 1:02d} {L['slug']:40} cells={code_count(L):3} local={local:3} prelude={len(prelude_for(m, L)):3}")
     (ROOT / "_build" / "lessons.txt").write_text("\n".join(report) + "\n")
+    if base_url:
+        root = str(base_url).rstrip("/")
+        rels = sorted(p.parent.relative_to(DIST).as_posix() for p in DIST.rglob("index.html"))
+        urls = ["/" if r == "." else f"/{r}/" for r in rels]
+        body = "".join(f"  <url><loc>{html.escape(root + u)}</loc></url>\n" for u in urls)
+        write(DIST / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n")
     print("built", sum(1 for _ in DIST.rglob("*.html")), "html files,", len(report), "lessons")
 
 

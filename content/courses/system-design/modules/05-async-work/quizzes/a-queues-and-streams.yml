@@ -1,0 +1,53 @@
+questions:
+- q: A producer retries a send when it gets no ack. The ack was lost but the consumer did handle the message.
+    What happens?
+  choices:
+  - Nothing, acks cannot be lost
+  - The message is lost
+  - The broker deletes the second copy automatically
+  - The message is handled twice
+  answer: 3
+  why: The producer cannot tell a lost message from a lost ack. Retrying gives at-least-once delivery,
+    with possible duplicates.
+- q: How do systems get an exactly-once effect?
+  choices:
+  - A faster network between producer and consumer
+  - At-most-once delivery with more retries added on top
+  - At-least-once delivery plus an idempotent consumer
+  - Turning off acks so no message is sent twice
+  answer: 2
+  why: Retries remove losses, and ignoring repeated ids (or using an idempotency key) removes double effects.
+- q: A topic has 6 partitions and one consumer group with 9 consumers. How many consumers do work?
+  choices:
+  - '3'
+  - '6'
+  - '9'
+  - '1'
+  answer: 1
+  why: A partition is read by at most one consumer of a group, so 3 consumers sit idle.
+- q: What is the main difference between a queue and a log?
+  choices:
+  - A log is always faster than a queue for every workload
+  - A queue keeps order across all messages, even with many consumers
+  - A log keeps messages after they are read, so readers can replay them
+  - A queue allows several consumers to receive the same message by default
+  answer: 2
+  why: In a log each reader tracks its own offset and old messages stay for the retention time. A queue
+    removes a message after it is handled.
+- q: A message fails every time. Without an attempt limit, what is the risk?
+  choices:
+  - The producer slows down immediately and stops sending any other message
+  - It is silently deleted after the first failure, and the producer is told
+  - It is delivered exactly once to a different worker, and then it stops
+  - It wastes worker capacity or blocks the messages behind it
+  answer: 3
+  why: Poison messages retry forever. A limit plus a dead-letter queue sets them aside for inspection.
+- q: You need all events of one user handled in order and still want several consumers. What do you do?
+  choices:
+  - Send each event to a random partition
+  - Use the user id as the partition key
+  - Use at-most-once delivery
+  - Use one consumer only
+  answer: 1
+  why: The same key always maps to the same partition, which is read in order by one consumer, while other
+    users go to other partitions.

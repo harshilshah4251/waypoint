@@ -1,0 +1,51 @@
+questions:
+- q: What is the main cost of fan-out on write?
+  choices:
+  - Posts cannot be deleted once written
+  - It needs a ranking model for every post before it can be written
+  - One post causes one write per follower, which is huge for a celebrity
+  - Feed opens are slow for every reader
+  answer: 2
+  why: Reads become a single lookup, but the work moves to post time and scales with the follower count.
+- q: Why is a hybrid (no fan-out for celebrities) used?
+  choices:
+  - It removes the need for a cache in front of the feed for every user
+  - It caps the burst from one post and keeps most feed reads to one lookup
+  - It makes celebrities' posts private to close friends and family
+  - It gives celebrities a faster network path to the feed servers
+  answer: 1
+  why: Only a handful of accounts followed by each reader are merged at read time, so reads stay cheap
+    and the biggest fan-out is bounded.
+- q: A post from a 50 million follower account and 100,000 deliveries per second. How long does full fan-out
+    take at full capacity?
+  choices:
+  - About 8 minutes
+  - About 50 minutes
+  - About 5 seconds
+  - About 1 hour
+  answer: 0
+  why: 50,000,000 / 100,000 = 500 seconds, about 8 minutes, and that uses the whole fleet.
+- q: Why does offset paging show duplicates in a live feed?
+  choices:
+  - The cache is out of date and shows old pages
+  - Offsets are chosen at random by the server
+  - New posts at the front shift every item down, so offset 10 points at items already seen
+  - Post ids are not unique across users
+  answer: 2
+  why: Offset counts from the front, and the front changes. A cursor counts from the last item seen.
+- q: Ranked pages are cached per user for 60 seconds. What do you trade for the lower ranking load?
+  choices:
+  - Cursor paging stops working for those pages
+  - Posts are lost when the cache expires
+  - The correctness of the follower graph
+  - The order can be up to a minute old
+  answer: 3
+  why: Within the TTL a new post or a new like cannot change the order. For a feed that is rarely a problem.
+- q: 200 million daily users open the feed 10 times a day. About how many opens per second on average?
+  choices:
+  - About 2.3 million
+  - About 23,000
+  - About 2,300
+  - About 230,000
+  answer: 1
+  why: 2 billion opens / 86,400 seconds is about 23,000 per second.

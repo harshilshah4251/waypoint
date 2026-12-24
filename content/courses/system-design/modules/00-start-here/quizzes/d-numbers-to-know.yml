@@ -1,0 +1,51 @@
+questions:
+- q: About how many times faster is a RAM read (100 ns) than a random NVMe SSD read (100 us)?
+  choices:
+  - 10 times
+  - 1,000 times
+  - 100 times
+  - 1 million times
+  answer: 1
+  why: 100 us is 100,000 ns, so the ratio is 100,000 / 100 = 1,000.
+- q: A 10 Gbps network link carries about how many bytes per second at full speed?
+  choices:
+  - 1.25 GB/s
+  - 10 GB/s
+  - 125 MB/s (that is the figure for 1 Gbps)
+  - 10 MB/s
+  answer: 0
+  why: 10 Gbps / 8 bits per byte is 1.25 GB/s. Real traffic gets a bit less after overhead.
+- q: A workload needs 8,000 Postgres writes per second at peak. The planning limit is 10,000. What does
+    the model say?
+  choices:
+  - Postgres cannot do writes
+  - It fits with plenty of headroom and needs no change
+  - 'It is tight: add replicas, a queue or sharding'
+  - It does not fit, so Postgres cannot be used
+  answer: 2
+  why: 'Utilization is 0.8, between 0.5 and 1. That is tight: a spike or a failure would break it.'
+- q: Peak is 3,000 reads per second. What is the sensible first design?
+  choices:
+  - Move everything to a hard disk
+  - One Postgres primary plus a replica, with a cache only if numbers grow
+  - Shard the database across 10 nodes before anything else is built or measured
+  - A Kafka cluster in front of every read
+  answer: 1
+  why: 3,000 is a tenth of a node's rough limit. Extra parts add failure modes and give no benefit yet.
+- q: A photo feed sends 200 KB per view at 10,000 views per second. Which limit fails first?
+  choices:
+  - Network out (about 16 Gbps)
+  - Postgres connections from the app servers
+  - Kafka ingest rate on the broker
+  - Redis operations per second on one node
+  answer: 0
+  why: 10,000 x 200 KB is 2 GB/s, which is 16 Gbps. That is above a 10 Gbps link, so use a CDN and blob
+    storage.
+- q: What is a round trip across an ocean compared with one inside a data center?
+  choices:
+  - About 3 times slower
+  - About 30,000 times slower
+  - About 300 times slower
+  - About 30 times slower
+  answer: 2
+  why: 150 ms / 0.5 ms is 300. Keep copies of data near users and avoid many trips in one request.

@@ -1,0 +1,55 @@
+questions:
+- q: Why do video bytes bypass the API servers on upload and on watch?
+  choices:
+  - The API servers transcode every file on the way through them
+  - API servers handle small requests, while clients send to the blob store with presigned URLs and receive
+    from the CDN
+  - Video is too small to need servers for any step
+  - Presigned URLs make the video files smaller
+  answer: 1
+  why: Moving large files through application servers wastes their bandwidth and CPU. The blob store and
+    CDN are built for it.
+- q: 100 million daily viewers each watch 5 videos a day. About how many video starts per second on average?
+  choices:
+  - '58'
+  - '580'
+  - 58,000
+  - 5,800
+  answer: 3
+  why: 100 million x 5 = 500 million starts per day. Divide by 86,400 seconds to get about 5,800 per second.
+- q: In adaptive bitrate streaming, who chooses the quality of the next segment?
+  choices:
+  - The player (client), using its buffer and measured speed
+  - The metadata database that lists every rendition of the video
+  - The transcoding worker that made the segments in each quality
+  - The CDN edge server that holds the segments closest to the viewer
+  answer: 0
+  why: The server stores static segments at every quality and stays simple. The client sees its own network
+    and decides.
+- q: Why split a video into segments and transcode them in parallel?
+  choices:
+  - It lowers the cost of the quality ladder to zero for short videos
+  - It removes the need for a queue between the upload and the workers
+  - It makes the output files smaller than one big file of the same length
+  - A long video finishes sooner and a failed segment is retried alone
+  answer: 3
+  why: Parallel chunks cut the wall-clock time and limit a failure to one chunk. Coordination is more
+    work than one big job.
+- q: A 10 minute video has 4 second segments and 5 quality levels. How many segment files are stored?
+  choices:
+  - '600'
+  - '750'
+  - 3,000
+  - '150'
+  answer: 1
+  why: 10 minutes = 600 s, so 150 segments per quality. 150 x 5 = 750 files, plus manifests.
+- q: A player has 3 seconds of buffer and the last download was slow. What should a buffer-based policy
+    do?
+  choices:
+  - Choose the highest quality to finish the download sooner
+  - Stop playback and reload the manifest from the server
+  - Choose the lowest quality to refill the buffer
+  - Ask the CDN for a faster server in another city
+  answer: 2
+  why: A low buffer is a risk of freezing. A lower bitrate downloads faster than it plays, so the buffer
+    grows.

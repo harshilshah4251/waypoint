@@ -1,0 +1,52 @@
+questions:
+- q: Why does a plain index on latitude not answer "within 1 km" well?
+  choices:
+  - Longitude is always required before latitude
+  - The index is too large to keep in memory
+  - A latitude range returns a long strip across the whole map, mostly far away
+  - Latitude cannot be indexed in a database
+  answer: 2
+  why: The index narrows one axis only. A two-dimensional index such as a grid, geohash or tree finds
+    a small square.
+- q: Two points are 7 meters apart but have different geohash prefixes. How should a query handle that?
+  choices:
+  - Ignore it, since the cell borders are exact and the points are far apart
+  - Use a longer geohash only, with no other change to the query
+  - Use latitude only and drop the longitude
+  - Also search the neighboring cells that overlap the search area
+  answer: 3
+  why: Cell borders cut between nearby points. Cover every cell that touches the search box, then filter
+    by exact distance.
+- q: A grid index returns 400 candidates and 57 are inside the circle. Why the difference?
+  choices:
+  - The database lost some of the points during the last write
+  - Distances are rounded in the stored cells
+  - Cells are squares and the search area is a circle, so some candidates fall outside
+  - The grid is wrong and must be rebuilt with smaller cells
+  answer: 2
+  why: The square cells reach beyond the circle. The exact distance filter removes the extras.
+- q: Which structure adapts best to uneven density, such as a dense downtown and empty farmland?
+  choices:
+  - Quadtree
+  - Equal-size grid
+  - Hash by id
+  - A single sorted list
+  answer: 0
+  why: A quadtree splits only the crowded squares, so dense areas get small cells and empty areas stay
+    large.
+- q: Drivers move every 5 s. How do you keep a cell index current?
+  choices:
+  - Rebuild it from scratch once a day
+  - Move a driver between cells when it crosses a border, and expire stale entries
+  - Never update it, and filter old rows on read
+  - Use geohash precision 1 for every driver
+  answer: 1
+  why: Update on border crossings and expire entries after some seconds so offline drivers vanish.
+- q: Radius grows from 1 km to 3 km on a grid with 1 km cells. About how many more cells are searched?
+  choices:
+  - 3 times
+  - The same
+  - 27 times
+  - 9 times
+  answer: 3
+  why: The search square's side triples, so its area, and so the number of cells, is about 3 x 3 = 9 times.

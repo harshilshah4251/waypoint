@@ -1,0 +1,53 @@
+questions:
+- q: Why must the `click_id` be created at the source (the edge) and not by the stream job?
+  choices:
+  - To avoid using a database for the final counts
+  - To make the id shorter when it is stored in the log
+  - So every retry of the same click carries the same id and is dropped as a duplicate
+  - Because the stream job has no clock of its own
+  answer: 2
+  why: If each retry got a new id, duplicates could not be told apart. A stable id is what makes dedup
+    and idempotent writes possible.
+- q: Which time should decide the minute a click counts in?
+  choices:
+  - The time of the batch job
+  - Processing time, when our job read it
+  - The time the dashboard was opened
+  - Event time, when the click happened
+  answer: 3
+  why: Processing time moves a late click into the wrong minute. Event time gives the right bucket, at
+    the cost of waiting for late events.
+- q: What does a larger allowed lateness do?
+  choices:
+  - Counts more late clicks, but each window is final later and the job holds more state
+  - Reduces the size of the log that is kept
+  - Makes the dashboard faster for the people who read it
+  - Removes duplicate clicks from the stream
+  answer: 0
+  why: It is a trade-off between accuracy and freshness.
+- q: Why add a batch reconciliation job on the raw log?
+  choices:
+  - It speeds up the redirect for each user
+  - It recomputes exact numbers, with late events the stream dropped, and overwrites the streaming numbers
+  - It is needed only when the stream job is down
+  - It replaces the log that the stream reads
+  answer: 1
+  why: The batch job has the full data and does not need to decide when to stop waiting. Writes are upserts,
+    so it is safe to repeat.
+- q: 10,000 clicks per second on average. About how many clicks per day?
+  choices:
+  - 8.6 billion
+  - 10 million
+  - 86 million
+  - 864 million
+  answer: 3
+  why: 10,000 x 86,400 = 864,000,000.
+- q: The log append fails during a click. What should the click service do?
+  choices:
+  - Return an error to the user and stop the redirect until the log works
+  - Wait until the log is back before redirecting, however long it takes
+  - Redirect the user anyway and buffer the event locally to replay
+  - Drop the click silently and do not tell anyone that it happened
+  answer: 2
+  why: The user must not wait for counting. The click is saved in a local buffer and replayed, so it is
+    not lost.

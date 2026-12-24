@@ -1,0 +1,57 @@
+questions:
+- q: In an inverted index, what does the entry for the word 'jacket' contain?
+  choices:
+  - The shard that holds the word 'jacket' and its copies
+  - The list of documents that contain 'jacket'
+  - The words that appear next to 'jacket' in each text
+  - The price of every jacket in the catalog
+  answer: 1
+  why: An inverted index maps each token to the documents that contain it, so a search reads a few short
+    lists instead of every document.
+- q: You add a product and search for it 100 ms later with default settings. What may happen?
+  choices:
+  - It is found, but with a wrong score until the next refresh recomputes the index
+  - It is found only after the cluster restarts and reloads its shards from disk
+  - It may not be found yet, because refresh happens about once a second
+  - It is always found, since the write was acknowledged by the cluster
+  answer: 2
+  why: Documents become searchable only after a refresh, every 1 second by default. This is why it is
+    called near-real-time.
+- q: Which way of syncing a database to Elasticsearch avoids the two stores disagreeing after a partial
+    failure?
+  choices:
+  - The application writes to both stores in two calls
+  - Let users write to Elasticsearch only
+  - Re-index every 24 hours
+  - Change data capture from the database log
+  answer: 3
+  why: With CDC the database commit is the single write. The index follows the log and can be replayed.
+    Dual writes can fail halfway or apply in different orders.
+- q: An index has 5 primary shards. A search arrives. How many shards does it normally touch?
+  choices:
+  - All 5, each returns its best results and they are merged
+  - One shard, picked by a hash of the query text, as for a key lookup
+  - Two shards, one primary and one replica of it, chosen at random each time
+  - Only the shards that have replicas, to share the work among the copies
+  answer: 0
+  why: A text query could match any document, so the query goes to every shard. Scatter and gather. That
+    is why very many tiny shards cost time.
+- q: A CDC consumer receives version 3 of a document, then a late version 2. What should it do with version
+    2?
+  choices:
+  - Apply it and then re-apply version 3 on top
+  - Delete the document
+  - Apply it, because it is the newest message received
+  - Skip it, because the stored version is newer
+  answer: 3
+  why: Compare database versions, not arrival order. An older or duplicate change must not overwrite a
+    newer state.
+- q: Why should Elasticsearch not be your only copy of the data?
+  choices:
+  - It cannot have replicas, so a node failure loses the shards that it held, for good
+  - It is always slower than a database for every query
+  - It has no multi-document transactions and lags behind writes, so a source of truth is the safety net
+  - It cannot store text longer than one line, so the full documents must be kept in a database
+  answer: 2
+  why: It is built for search, not as a system of record. Keep the truth in a database and be able to
+    rebuild the index.

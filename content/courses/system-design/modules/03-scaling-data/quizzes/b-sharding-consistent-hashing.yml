@@ -1,0 +1,54 @@
+questions:
+- q: Events are partitioned by time range and all current writes are for "now". What happens?
+  choices:
+  - Load spreads evenly
+  - One shard takes all new writes
+  - Every shard takes an equal part
+  - Writes are rejected
+  answer: 1
+  why: The newest time range belongs to one shard, so it becomes the hot shard while older shards sit
+    idle.
+- q: Which key partitions a chat app's messages table best for the query "latest messages of chat X"?
+  choices:
+  - '`sender_country`'
+  - A random number per message
+  - '`created_at`'
+  - '`chat_id`'
+  answer: 3
+  why: With `chat_id` all messages of a chat share a shard and the query touches one shard. A random key
+    would spread a chat over all shards.
+- q: One key gets 20 percent of all traffic and you shard by hash. Adding more shards will...
+  choices:
+  - Cause data loss for the hot key
+  - Not help, since the whole key still lives on one shard
+  - Remove the hot spot, since the load is shared among more shards again
+  - Halve the load of the hot key at once
+  answer: 1
+  why: Hashing spreads different keys. One key maps to one shard whatever the number of shards. Cache,
+    replicate or salt it.
+- q: With hash(key) mod N, you go from 4 to 5 servers. About what share of keys moves?
+  choices:
+  - 100 percent
+  - 50 percent
+  - 80 percent
+  - 20 percent
+  answer: 2
+  why: A key stays only if `hash mod 4` equals `hash mod 5`, which happens for about 1 key in 5. So 80
+    percent move. A ring moves about 20 percent.
+- q: What do virtual nodes do on a consistent hashing ring?
+  choices:
+  - Give each server many points, which evens out load and spreads a failed server's keys
+  - Encrypt the keys before they are hashed
+  - Make each server hold a copy of all keys
+  - Replace the hash function with a better one that spreads keys evenly
+  answer: 0
+  why: Many random points per server average out the arc sizes. When a server leaves, its points are taken
+    over by many different neighbors.
+- q: Which cost comes with salting a hot key into 8 sub-keys?
+  choices:
+  - Joins become faster because the key is shorter and fits in one page
+  - A read must fetch all 8 sub-keys and combine them
+  - The key must be a number so it can be split into eight equal parts
+  - Writes can no longer be spread across servers
+  answer: 1
+  why: Salting spreads writes across 8 keys, so any read of the full value has to ask each of them.

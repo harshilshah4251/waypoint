@@ -1,0 +1,56 @@
+questions:
+- q: Why should file bytes go straight to blob storage with presigned URLs instead of through the app
+    servers?
+  choices:
+  - App servers would carry most of the upload bandwidth
+  - Presigned URLs encrypt the file in transit
+  - Blob storage is cheaper per request than an app server
+  - App servers cannot read files that are this large
+  answer: 0
+  why: At peak the uploads are about 70 Gbps. Letting clients talk to the blob store keeps that traffic
+    off our machines.
+- q: You insert 10 bytes at the start of a file cut into fixed 4 MB chunks. How many chunks change?
+  choices:
+  - None, because the hashes of the chunks still match
+  - Almost all of them, since every later byte shifts
+  - Only the first chunk, where the insert happened
+  - Only the last chunk, which grows by 10 bytes
+  answer: 1
+  why: Fixed boundaries stay put while the content moves, so every chunk after the insert has new content.
+    Content-defined chunks avoid this.
+- q: A 1 GB file is 250 chunks, and each chunk fails with probability 2%. About what chance does a whole-file
+    attempt have to finish?
+  choices:
+  - About 50%
+  - About 0.02%
+  - About 98%
+  - About 0.6%
+  answer: 3
+  why: 0.98 to the power 250 is about 0.0064. Whole-file restart is hopeless, so resume per chunk.
+- q: Device A and device B both edit version 1 of a file while offline. A commits first. What should the
+    server do with B's commit?
+  choices:
+  - Overwrite A's edit, so the last writer wins
+  - Refuse it as a conflict and let B keep its edit as a separate copy
+  - Merge the bytes of both edits automatically
+  - Delete both edits and ask the users to start again
+  answer: 1
+  why: B's base_version is out of date. A conflicted copy loses no work. Last writer wins silently destroys
+    A's edit.
+- q: What does the push notification to a device carry?
+  choices:
+  - The user's password for the next sign-in
+  - The full list of files in the folder
+  - The new file bytes, so the device need not ask
+  - Only a poke that something changed, and the device reads the change log from its cursor
+  answer: 3
+  why: A poke without data is cheap, and losing one only delays sync until the next poll. The log with
+    cursors holds the truth.
+- q: Metadata is about 10 TB and the bytes are about 250 PB. What follows?
+  choices:
+  - Use blob storage for bytes and a sharded database for metadata
+  - Store both in one SQL database to keep it simple and transactional
+  - Keep the metadata on the devices only, and the bytes in one big server
+  - Store the bytes in a cache, with the metadata beside them in memory
+  answer: 0
+  why: The two differ by a factor of 25,000 in size and in access pattern. Each gets the store that fits.

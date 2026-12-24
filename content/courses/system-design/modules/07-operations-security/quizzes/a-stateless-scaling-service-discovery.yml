@@ -1,0 +1,54 @@
+questions:
+- q: Why do sticky sessions make a deploy or a crash harder?
+  choices:
+  - The user's state lives on one server and is lost when that server stops
+  - They need more bandwidth between the balancer and the servers on every request
+  - They disable load balancing for every user
+  - They make requests slower than a database would
+  answer: 0
+  why: With state in server memory, removing that server removes the sessions. A shared store or signed
+    token lets any server serve any user.
+- q: 4 instances run at 90 percent CPU. The target is 60 percent. How many instances does target tracking
+    want?
+  choices:
+  - '4'
+  - '5'
+  - '6'
+  - '7'
+  answer: 2
+  why: ceil(4 x 90 / 60) = ceil(6) = 6.
+- q: Why can autoscaling fail to protect you from a sudden spike?
+  choices:
+  - It removes servers when load rises
+  - New instances need minutes to start, so the old ones are overloaded meanwhile
+  - It cannot add servers at all once the load has passed the first alarm
+  - It only works for databases and caches, not for stateless web servers
+  answer: 1
+  why: Startup and warm-up delay is the gap. Headroom, scheduled capacity, faster start and load shedding
+    cover it.
+- q: You scale the stateless web tier from 10 to 100 servers, but the database limit is 5,000 queries
+    per second. What is the likely result?
+  choices:
+  - The database becomes the bottleneck and may be overloaded
+  - The load balancer fails first
+  - Ten times more throughput
+  - Nothing changes, because the web tier is stateless
+  answer: 0
+  why: Scaling one tier moves the limit to the next tier. Check the next bottleneck first.
+- q: A registry has TTL 15 s. An instance crashes. What can callers see for up to 15 s?
+  choices:
+  - Nothing, since the registry removes the crashed instance at once
+  - Duplicate responses from the same instance
+  - All instances disappear from the list until the next heartbeat arrives
+  - The dead address is still listed, so some calls fail
+  answer: 3
+  why: The registry only learns of the crash when heartbeats stop for a whole TTL. Callers need timeouts
+    and retries to other instances.
+- q: Which is the best home for a shopping cart in a stateless web tier?
+  choices:
+  - A variable in the memory of the server process that handled the first request
+  - A shared store such as a database or Redis, or a signed token
+  - The memory of the load balancer
+  - A log file on the disk of the server that handled the first request
+  answer: 1
+  why: The cart must survive any single server and be reachable from all of them.

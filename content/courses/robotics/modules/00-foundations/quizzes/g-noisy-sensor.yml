@@ -27,20 +27,20 @@ questions:
   why: Error falls as 1 / sqrt(N). To cut it by 10, sqrt(N) must grow by 10, so N grows by 100.
 - q: Four readings of a wall are 3.04, 2.97, 3.02 and 2.99 m. What is their average?
   choices:
-  - 3.0 m (the true distance)
+  - 3.005 m
   - 2.99 m (the last reading)
   - 3.04 m (the first reading)
-  - 3.005 m
-  answer: 3
+  - 3.0 m (the true distance)
+  answer: 0
   why: Sum = 12.02, divided by 4 = 3.005. The average of noisy readings is close to the true value, but
     it is not exactly equal to it. You do not know the true value in a real robot.
 - q: The std of one reading is 0.2 m. What is the std of the average of 4 readings?
   choices:
   - 0.4 m
   - 0.8 m
-  - 0.05 m
   - 0.1 m
-  answer: 3
+  - 0.05 m
+  answer: 2
   why: 0.2 / sqrt(4) = 0.1 m. The value 0.05 divides by N = 4 and not by sqrt(N).
 - q: A distance meter always reads 0.1 m too high. Does averaging 1000 readings fix this?
   choices:

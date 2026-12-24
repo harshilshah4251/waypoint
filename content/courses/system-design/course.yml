@@ -1,0 +1,27 @@
+title: System Design
+summary: 'How large web systems work, from first principles, organised by topic: a plan for any design
+  question, networking and APIs, storing data, scaling data, caching and files, queues and workflows,
+  reliability, running services safely, twelve worked designs and object-oriented design. Each lesson
+  has small Python models you run on the page.'
+level: Beginner to intermediate
+credits:
+- name: The System Design Primer
+  url: https://github.com/donnemartin/system-design-primer
+  authors: Donne Martin and contributors
+  license: CC BY 4.0
+  license_file: vendor/system-design-primer/LICENSE.txt
+  used_for: 'Some explanations and the object-oriented design code, rewritten and changed: lessons were
+    split, simplified and extended with new runnable models, figures and quizzes. Lessons that use it
+    say so. No images were copied.'
+modules:
+- 00-start-here
+- 01-networking
+- 02-storing-data
+- 03-scaling-data
+- 04-caching-and-files
+- 05-async-work
+- 06-reliability
+- 07-operations-security
+- 08-designs-core
+- 09-designs-advanced
+- 10-object-design

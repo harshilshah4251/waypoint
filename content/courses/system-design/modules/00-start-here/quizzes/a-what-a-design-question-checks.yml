@@ -1,0 +1,47 @@
+questions:
+- q: Which of these is one of the four qualities a good design answer shows?
+  choices:
+  - It holds up at the stated scale
+  - It copies the architecture of a big company
+  - It uses one well-known database brand
+  - It is drawn quickly on the whiteboard
+  answer: 0
+  why: A good answer still works with the real numbers of users, requests and data. Copying a big company,
+    naming a brand or drawing fast does not show that.
+- q: A candidate draws a load balancer and ten databases in the first minute, before asking about scale.
+    What is the main risk?
+  choices:
+  - The picture is too small to read from the back of the room
+  - Load balancers are not allowed in a first sketch of any system
+  - The interviewer cannot read the board
+  - The design may fit a different problem than the one asked
+  answer: 3
+  why: Without scale and requirements, the boxes are guesses. A design for 100 requests per second differs
+    a lot from one for 100,000.
+- q: The interviewer asks 'what happens if this server dies?' What does that usually mean?
+  choices:
+  - You must start again
+  - They are pointing to a part they want to see covered
+  - They want you to stop talking and move on to a new topic
+  - Your design is wrong and you should explain why it fails
+  answer: 1
+  why: A question like this is a hint toward failure handling. Take it, answer, and adjust the design
+    if needed.
+- q: Which habit makes an answer easy to follow?
+  choices:
+  - Drawing quickly
+  - Using many acronyms to sound precise and fast
+  - Saying the plan before doing it
+  - Choosing the newest database on the market
+  answer: 2
+  why: Stating the plan and your assumptions lets the interviewer follow and steer. Speed and acronyms
+    do not help them.
+- q: Candidate A is very deep on one hard part but never asked about users or scale. Candidate B shows
+    all four qualities in a plain way. Which usually does better?
+  choices:
+  - B, because showing all four qualities matters most
+  - Both score the same
+  - Neither, because both are incomplete
+  - A, because depth on one hard part is rare and impressive
+  answer: 0
+  why: A gap in three qualities costs more than extra depth in one. Breadth first, depth second.

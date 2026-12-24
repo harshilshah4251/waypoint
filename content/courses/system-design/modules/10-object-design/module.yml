@@ -1,0 +1,131 @@
+title: Object-oriented design
+summary: 'How a low-level design question works, then six designs written as running Python with tests:
+  an LRU cache, a parking lot, a call center, a deck of cards, an elevator system and a rate limiter.'
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+lessons:
+- slug: a-how-a-design-question-works
+  title: How a low-level design question works
+  notebook: lessons/a-how-a-design-question-works.ipynb
+  quiz: quizzes/a-how-a-design-question-works.yml
+  minutes: 30
+  summary: 'The six steps of a class-design question: requirements, entities, relations, key methods,
+    patterns and tests, shown on a small order system.'
+  goal: Walk a vague request through requirements, classes, relations, methods and tests, and spot where
+    strategy, state and observer fit.
+  try_it:
+  - 'Predict first: add a `PercentOff(50)` discount to the order in the test cell. What is the total for
+    2500 cents? Run and check.'
+  - Add the transition `SHIPPED -> CANCELLED` to `ALLOWED`. Which assert in `test_order` now fails, and
+    what does that tell you about the rule?
+  - Write a new listener that counts how many orders reached `PAID`. Do you have to change `Order`?
+  used_later: 'Used later in: every lesson of this module follows these six class-design steps.'
+- slug: b-lru-cache
+  title: LRU cache
+  notebook: lessons/b-lru-cache.ipynb
+  quiz: quizzes/b-lru-cache.yml
+  minutes: 30
+  summary: Build a cache that evicts the least recently used entry with a dictionary plus a doubly linked
+    list, check it against Python's OrderedDict, and measure hit rate against size.
+  goal: Build an LRU cache with O(1) get and set, check it with asserts and a random cross-check, and
+    read a hit-rate curve.
+  try_it:
+  - 'Predict first: with capacity 3 and the calls set a, set b, set c, get a, set d, which key is evicted?
+    Write your answer, then run it.'
+  - 'Predict first: change the weights exponent to `0.5` (flatter). Will the hit rate at size 50 go up
+    or down? Run and compare.'
+  - 'Break it on purpose: delete the line `self.order.move_to_front(node)` in `get`. Which assert in `test_lru`
+    fails?'
+  used_later: 'Builds on: the caching lessons in module 04 (this is the in-memory cache). Used later in:
+    the rate limiter lesson, which also pairs a dictionary with an ordered structure.'
+- slug: c-parking-lot
+  title: Parking lot
+  notebook: lessons/c-parking-lot.ipynb
+  quiz: quizzes/c-parking-lot.yml
+  minutes: 30
+  summary: Model vehicles, spots, levels and a lot with inheritance, make a bus find 5 large spots in
+    one row, test the rules, and simulate a busy day.
+  goal: Design a class hierarchy, write the placement rule for vehicles of different sizes, and check
+    it with tests and a simulation.
+  try_it:
+  - 'Predict first: add `Level(1, layout)` to the lot in the first demo cell. Will the second bus now
+    fit? Run and check.'
+  - Add a `Truck` class that needs 2 large spots. Which methods must you write, and which does it inherit?
+  - 'Predict first: in the simulation set `ARRIVE = 0.3`. Will turned-away vehicles go up or down? Run
+    and compare.'
+  - Set the bus share to 0.4. Which vehicle is turned away most?
+  used_later: 'Related: the same find-a-run-of-free-slots rule appears in memory allocation and in seat
+    booking.'
+- slug: d-call-center
+  title: Call center
+  notebook: lessons/d-call-center.ipynb
+  quiz: quizzes/d-call-center.yml
+  minutes: 30
+  summary: Model employees of three ranks, dispatch calls to the lowest free rank, escalate, queue and
+    re-dispatch, test the rules, and size the staff with a simulation.
+  goal: Write dispatch and escalation rules with a queue, check them with tests, and use a simulation
+    to pick a staffing level.
+  try_it:
+  - 'Predict first: change the call length from `4` to `6` in both places where `rng.exponential(4)` appears.
+    Which staffing level now keeps the queue small? Run and check.'
+  - 'Add a rule: calls from a vip customer jump to the front of the queue. Which method changes?'
+  - 'Predict first: set directors to 0 in `simulate`. What happens to the calls that need a director?
+    Run and look at the queue.'
+  used_later: 'Builds on: Queues and streams and "Jobs that run for minutes" (module 05): dispatch, wait
+    and re-dispatch is the same worker queue.'
+- slug: e-deck-of-cards
+  title: Deck of cards
+  notebook: lessons/e-deck-of-cards.ipynb
+  quiz: quizzes/e-deck-of-cards.yml
+  minutes: 30
+  summary: Model cards, a deck with a fair shuffle, and a blackjack hand that handles aces as 1 or 11,
+    then test it and measure how often a simple rule busts.
+  goal: Use inheritance and properties to model a card game, handle a rule with several possible values,
+    and check it with tests and a simulation.
+  try_it:
+  - 'Predict first: what is the score of ace, ace, ace, 8? Write it down, then check with `BlackJackHand(...).score()`.'
+  - 'Predict first: change the stopping score from `17` to `15`. Do busts go up or down? Run and compare.'
+  - Replace `shuffle` by `rng.shuffle(deck.cards)`. Does `test_cards` still pass? Why is the result the
+    same kind of shuffle?
+  - Set the stopping score to 19. Do busts go up or down compared with 17?
+  used_later: 'Used later in: the elevator and rate limiter lessons, which use the same ideas (a base
+    class, child classes with changed rules, enums, tests).'
+- slug: f-elevator-system
+  title: Elevator system
+  notebook: lessons/f-elevator-system.ipynb
+  quiz: quizzes/f-elevator-system.yml
+  minutes: 35
+  summary: Design an elevator car that sweeps up and down through its stops, a controller that assigns
+    each passenger to the cheapest car, and measure waiting time for one to four cars.
+  goal: Model a state machine that moves one floor per tick, write a swappable dispatch rule, and compare
+    fleet sizes with a simulation.
+  try_it:
+  - 'Predict first: an elevator at floor 5 going up has stops 3 and 7. In which order does it visit them?
+    Run `test_elevator` and check.'
+  - Make `cost` ignore direction and return only `abs(floor - self.floor)`. Which assert in `test_cost`
+    fails?
+  - 'Predict first: raise the arrival rate `RATE` from 0.25 to 0.5. Does one car still keep up? Run and
+    look at the bars.'
+  used_later: 'Builds on: Load balancers (module 01): the controller picks a worker by cost, the same
+    idea as choosing a server.'
+- slug: g-rate-limiter
+  title: In-memory rate limiter
+  notebook: lessons/g-rate-limiter.ipynb
+  quiz: quizzes/g-rate-limiter.yml
+  minutes: 35
+  summary: Design a rate limiter class with a swappable algorithm (fixed window, sliding log, token bucket),
+    test each rule with explicit timestamps, and see the burst at a window boundary.
+  goal: Write three rate limit algorithms behind one interface, test them with injected time, and explain
+    the burst each one allows.
+  try_it:
+  - 'Predict first: in `test_boundary_burst`, move the second group of requests from 10.1 to 9.95. How
+    many does the fixed window allow now? Run and check.'
+  - 'Predict first: build the token bucket with `limit=2, window=4.0` (the same average rate of 0.5 per
+    second). How many of the 10 burst requests does it allow? Run and check.'
+  - Add a fourth class, `SlidingWindowCounter`, that estimates the count as `previous * overlap + current`.
+    Which methods must you write?
+  used_later: 'Builds on: Rate limiting (module 07) and the rate limiter service design (module 09). This
+    is the in-process version. A shared version keeps the same state in Redis.'

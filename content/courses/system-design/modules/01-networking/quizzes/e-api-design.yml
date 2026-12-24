@@ -1,0 +1,52 @@
+questions:
+- q: A client pages a live feed with offset pagination while new items keep arriving. What goes wrong?
+  choices:
+  - Items can repeat or be skipped as rows shift
+  - Nothing goes wrong
+  - Pages get smaller as more items arrive
+  - The server crashes when the offset is large
+  answer: 0
+  why: New rows push older ones down, so the next offset window overlaps the previous page. A cursor avoids
+    that.
+- q: Why is cursor pagination cheaper than offset for page 5,000?
+  choices:
+  - It returns fewer columns for each row
+  - It caches every page in memory before the request
+  - It seeks by an indexed key instead of walking past all earlier rows
+  - It uses UDP instead of TCP to send each page of results to the client
+  answer: 2
+  why: '`WHERE id < :last` jumps straight to the place. `OFFSET 100000` must step over 100,000 rows.'
+- q: A POST /payments times out and the client retries. How do you avoid a double charge?
+  choices:
+  - Use a bigger timeout only, and never retry
+  - Retry faster, so that the second call lands soon after the first and replaces it
+  - Switch the call to GET so it is safe to repeat, and keep the same URL
+  - Send an Idempotency-Key, and the server returns the stored result for a repeat
+  answer: 3
+  why: The key identifies the intended action, so a repeat is recognized and not run again.
+- q: A JWT is valid for 24 hours and the user's laptop is stolen. What is the issue?
+  choices:
+  - The payload is encrypted, so the server can never read what the token allows
+  - The server cannot revoke it without extra state, so it works until it expires
+  - JWTs cannot hold a user id, so the server cannot tell whose laptop it is
+  - The signature breaks when the laptop changes network
+  answer: 1
+  why: Servers verify a JWT without a lookup, so revocation needs short lifetimes, refresh tokens or a
+    denylist.
+- q: Which response fits a request from a signed-in user who may not read someone else's order?
+  choices:
+  - '403'
+  - '401'
+  - '500'
+  - 200 with an empty body
+  answer: 0
+  why: The user is known (so not 401) but not allowed to read that order, so the server answers 403.
+- q: You must remove a field from a response that thousands of third-party apps use. What do you do?
+  choices:
+  - Remove it in place and tell the third-party apps about it afterwards by email
+  - Rename it silently so that old code fails loudly and the owners notice
+  - Release a new version, keep the old one running and announce a sunset date
+  - Return a 500 for old clients that still ask for it
+  answer: 2
+  why: Removing a field is a breaking change. Run versions side by side and retire the old one after traffic
+    drops.

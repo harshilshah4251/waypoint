@@ -1,0 +1,146 @@
+title: Storing data
+summary: Model data around its access patterns, choose between SQL and NoSQL, see PostgreSQL, DynamoDB
+  and Cassandra at work, index the data, search it, find things nearby, and make unique IDs.
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - sqlite3
+lessons:
+- slug: a-data-modeling
+  title: 'Data modeling: entities, keys, and access patterns'
+  notebook: lessons/a-data-modeling.ipynb
+  quiz: quizzes/a-data-modeling.yml
+  minutes: 25
+  summary: Turn a product idea into entities and keys, then decide what to store once (normalized) and
+    what to copy (denormalized). You count the cost of a rename and the saving on reads.
+  goal: Sketch entities and keys for a small product, and choose between normalized and denormalized storage
+    from the reads and writes it must serve.
+  try_it:
+  - 'Predict first: set `POSTS_PER_USER = 500`. Does a rename get cheaper or more expensive in the denormalized
+    design? Run and check.'
+  - Change `RENAMES_PER_DAY` to `1` and `FEED_VIEWS_PER_DAY` to `10`. Which design now writes fewer rows
+    in total?
+  - Add a `likes` column to the denormalized `posts_flat` table. Which tables must change when a like
+    arrives?
+  used_later: 'Used later in: SQL and NoSQL (lesson B), Indexes (lesson E), Sharding (module 03, the partition
+    key comes from the access pattern), and every worked design.'
+- slug: b-sql-nosql-acid
+  title: 'SQL vs NoSQL: the four kinds and ACID transactions'
+  notebook: lessons/b-sql-nosql-acid.ipynb
+  quiz: quizzes/b-sql-nosql-acid.yml
+  minutes: 30
+  summary: Compare relational databases with key-value, document, wide-column and graph stores on the
+    same data, and see what ACID transactions protect you from.
+  goal: Match a workload to a database kind, and explain atomicity, consistency, isolation and durability
+    with a failing transfer and a lost update.
+  try_it:
+  - 'Predict first: in the transfer cell, change the amount from 70 to 30. Does the transaction commit?
+    Run and check.'
+  - Add a third client to `unsafe_two_clients` that also reads before anyone writes. Predict the final
+    balance, then run.
+  - In the four-kinds cell, make user 1 friends with a new user 7 whose friends are 3 and 4 (update both
+    friend lists). How many lookups does friends-of-friends need now?
+  used_later: 'Used later in: PostgreSQL, DynamoDB and Cassandra (lessons C and D), Indexes, and Replication
+    and Sharding (module 03).'
+- slug: c-postgresql
+  title: PostgreSQL
+  notebook: lessons/c-postgresql.ipynb
+  quiz: quizzes/c-postgresql.yml
+  minutes: 30
+  summary: MVCC, B-tree indexes, isolation levels, replicas and the rough limits of one node. You run
+    a toy MVCC and watch a query plan change.
+  goal: Explain MVCC and the isolation levels, say what an index costs and gains, and decide when one
+    PostgreSQL primary is enough.
+  try_it:
+  - 'Predict first: in the MVCC cell, call `row.update(40, xid=4)` and `row.commit(4)` before the prints.
+    Which value does the old-snapshot reader still see?'
+  - In the index cell, change the query to `where city = 'city7'` and print its plan with and without
+    an index on `city`. How many rows come back?
+  - Set `fanout = 50`. How many pages does the index need for a billion rows?
+  used_later: 'Used later in: Scaling reads and Scaling writes (module 03), and the URL shortener, ticket
+    booking and file sync designs.'
+- slug: d-dynamodb-cassandra
+  title: DynamoDB and Cassandra
+  notebook: lessons/d-dynamodb-cassandra.ipynb
+  quiz: quizzes/d-dynamodb-cassandra.yml
+  minutes: 32
+  summary: Partition and sort keys, the wide-column model, tunable consistency, LSM-tree storage and secondary
+    indexes. You simulate quorum reads and build a tiny LSM store.
+  goal: Design a table from its queries, explain R + W > N and LSM trees, and decide when a key-based
+    store beats a relational one.
+  try_it:
+  - 'Predict first: change `N = 3` to `N = 5` and the combos to `(3, 3)`, `(2, 2)`, `(1, 5)`. Which settings
+    never read stale data? Use the rule R + W > N, then run to check.'
+  - In the LSM cell, set `memtable_limit=2` and write the same keys. How many tables exist before compaction?
+  - 'Write a key that was deleted: store the value `None` as a tombstone, and make `get` return `None`
+    for it without searching older tables. What did you save?'
+  used_later: 'Used later in: Scaling writes (module 03), and the chat app and news feed designs.'
+- slug: e-indexes
+  title: 'Indexes: B-tree, hash, LSM tree, composite, inverted, geospatial'
+  notebook: lessons/e-indexes.ipynb
+  quiz: quizzes/e-indexes.yml
+  minutes: 35
+  summary: An index trades write work and space for fast reads. You build a lookup cost model, compare
+    B-tree and LSM write costs, and try composite, inverted and geospatial indexes.
+  goal: Estimate the cost of a lookup with and without an index, pick an index type for a query, and explain
+    why LSM trees write cheaper than B-trees.
+  try_it:
+  - 'Predict first: set `FANOUT = 400`. For 1 billion rows, do the B-tree pages per lookup drop from 6
+    to 5, or lower? Run and check.'
+  - In the LSM cell, change the size ratio list to `[2, 5, 10, 40]`. Which ratio has the most levels,
+    and which has the highest write amplification?
+  - In the composite cell, swap the index to `(age, city)`. Which of the two queries still uses the index
+    well?
+  used_later: 'Used later in: Elasticsearch (lesson F), "Finding things nearby" (lesson G), and Scaling
+    reads (module 03).'
+- slug: f-elasticsearch
+  title: Elasticsearch
+  notebook: lessons/f-elasticsearch.ipynb
+  quiz: quizzes/f-elasticsearch.yml
+  minutes: 30
+  summary: The inverted index, BM25 ranking, shards, near-real-time refresh and change data capture. You
+    build a small search engine and replay out-of-order change events.
+  goal: Explain how text search works, why results lag by about a second, and how to keep an index in
+    sync with the source of truth.
+  try_it:
+  - 'Predict first: search `"warm"`. Which documents rank first, and why does the shorter one score higher?
+    Run and check.'
+  - Change `refresh = 1.0` to `5.0`. What are the mean and maximum delays now?
+  - Delete the line `current[0] >= version` check by replacing the condition with `False`. Which final
+    document text do you get? What bug does this show?
+  used_later: 'Builds on: Indexes (lesson E, the inverted index). Used later in: Kafka (module 05, lesson
+    B), which carries the change stream that keeps the index in sync, and Scaling reads (module 03).'
+- slug: g-proximity-search
+  title: Finding things nearby
+  notebook: lessons/g-proximity-search.ipynb
+  quiz: quizzes/g-proximity-search.yml
+  minutes: 40
+  summary: Grid cells, geohash and quadtrees for radius queries. You index 20,000 points four ways and
+    count the distance checks per query.
+  goal: Answer radius queries over many places with a spatial index.
+  try_it:
+  - 'Predict first: set `R_KM = 3.0`. Do the cells looked up and the checks per query go up by about 3
+    times or 9 times? Why?'
+  - Set `PREC = 5` and rerun the geohash method. Do the checks per query go up or down?
+  - Set `CAP = 10` in the quadtree. How do the checks change, and what do you pay in tree size?
+  used_later: 'Builds on: Indexes (lesson E). Used later in: the ride matching design.'
+- slug: h-unique-ids
+  title: Unique IDs at scale
+  notebook: lessons/h-unique-ids.ipynb
+  quiz: quizzes/h-unique-ids.yml
+  minutes: 25
+  summary: Many servers must make IDs that never repeat. You compare auto-increment, counter ranges, random
+    UUIDs and time-ordered IDs, build a Snowflake generator, and compute the birthday bound for random
+    IDs.
+  goal: Pick a way to make unique IDs across many servers, and explain what each way costs in coordination,
+    size and sort order.
+  try_it:
+  - 'Predict first: set `SEQ_BITS = 10` and `MACHINE_BITS = 12`. How many IDs per second can one machine
+    make now, and how many machines fit? Run and check.'
+  - In the test, move the clock back by 1 ms instead of 5. Which assert changes?
+  - In the model, add a line for 96 random bits. How many IDs can you make before the collision chance
+    reaches one in a million?
+  used_later: 'Used later in: the URL shortener (counter ranges), news feed (post ids sorted by time),
+    chat app (message ids) and click counting (click ids) designs.'

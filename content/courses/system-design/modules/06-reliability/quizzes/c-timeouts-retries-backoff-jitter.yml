@@ -1,0 +1,58 @@
+questions:
+- q: Why does every remote call need a timeout?
+  choices:
+  - Without one, slow calls hold threads and connections and the slowness spreads
+  - To make the server faster for other callers
+  - Because TCP forbids waiting for a reply for more than a second on any socket
+  - To avoid sending headers on every request
+  answer: 0
+  why: A caller that waits forever uses up its own resources while a dependency is slow. A timeout bounds
+    that damage.
+- q: Exponential backoff with base 100 ms. How long is the wait before retry number 4 (waits 100, 200,
+    400, ...)?
+  choices:
+  - 1.6 s
+  - 100 ms x 4 = 400 ms
+  - 800 ms
+  - 400 ms
+  answer: 2
+  why: The wait is 100 ms x 2^(n-1) for retry n, so retry 4 waits 100 x 8 = 800 ms. The wait doubles,
+    it does not grow by a fixed amount.
+- q: What problem does jitter solve?
+  choices:
+  - Clock drift between servers in different zones
+  - Clients that failed together retry together and make spikes
+  - Packets that arrive out of order at the receiver and must be sorted again
+  - Slow DNS lookups at the start of each call
+  answer: 1
+  why: Without randomness all clients wait the same doubled times and return in synchronized waves. Jitter
+    spreads them over time.
+- q: The browser, the API gateway and a service each retry a failed call 3 times (4 attempts each). At
+    worst, how many calls reach the database from one click?
+  choices:
+  - '64'
+  - '12'
+  - '4'
+  - '9'
+  answer: 0
+  why: 'Attempts multiply across layers: 4 x 4 x 4 = 64. That is why retries should happen at one layer
+    only.'
+- q: Which error is the best candidate for a retry?
+  choices:
+  - HTTP 404, the item was not found on the server
+  - HTTP 401, the caller is not signed in
+  - HTTP 400, the request is invalid and will stay so
+  - HTTP 503, service unavailable
+  answer: 3
+  why: A 503 may pass in a moment. The 4xx errors say the request itself is wrong, so repeating it gives
+    the same answer.
+- q: A server's capacity is 120 requests per second and normal load is 100. After an outage, retries push
+    load above 120 and the server never recovers. What is this called?
+  choices:
+  - A cache stampede
+  - A retry storm
+  - A hot shard
+  - A split brain
+  answer: 1
+  why: Failed requests come back as extra load on a server that has little spare capacity, so more fail
+    and retry again.

@@ -11,26 +11,26 @@ questions:
 - q: A 1D robot starts at x = 0 with v = 2 m/s and dt = 0.5 s. What is x after 3 steps?
   choices:
   - 1.0 m
-  - 6.0 m
   - 3.0 m
+  - 6.0 m
   - 1.5 m
-  answer: 2
+  answer: 1
   why: Each step adds 2 x 0.5 = 1.0 m, so 3 steps give 3.0 m. The value 6.0 forgets to multiply by dt.
 - q: A robot turns at w = 0.4 rad/s with dt = 0.1 s. By how much does yaw change in one step?
   choices:
-  - 0.5 rad
+  - 0.04 rad
   - 4.0 rad
   - 0.4 rad
-  - 0.04 rad
-  answer: 3
+  - 0.5 rad
+  answer: 0
   why: Change = rate x time = 0.4 x 0.1 = 0.04 rad.
 - q: A robot has V = 1 m/s and W = 0.4 rad/s. It drives on a circle of radius V / W. What is that radius?
   choices:
   - 1.4 m
   - 0.4 m
-  - 0.25 m
   - 2.5 m
-  answer: 3
+  - 0.25 m
+  answer: 2
   why: Radius = V / W = 1 / 0.4 = 2.5 m. A faster turn rate gives a tighter circle. Dividing the other
     way gives 0.4.
 - q: The loop starts with x = 0, y = 0, yaw = 0, V = 1 m/s, W = 0.4 rad/s and dt = 0.1 s. It moves first
@@ -45,10 +45,10 @@ questions:
     be about 0.004 m, so line order matters.
 - q: What happens when you make `dt` smaller?
   choices:
-  - The path follows the true motion more closely, but the loop needs more steps
+  - Nothing changes
   - The robot drives faster
   - The path gets worse because there are more steps
-  - Nothing changes
-  answer: 0
+  - The path follows the true motion more closely, but the loop needs more steps
+  answer: 3
   why: Each step covers a shorter time, so the straight-line step approximates the curve better. The cost
     is more passes through the loop.

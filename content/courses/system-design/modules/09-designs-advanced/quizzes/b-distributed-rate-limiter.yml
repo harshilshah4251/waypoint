@@ -1,0 +1,57 @@
+questions:
+- q: What is the weakness of a fixed window counter with a limit of 100 per second?
+  choices:
+  - A client can send 100 at the end of one window and 100 at the start of the next, 200 in a short time
+  - It needs a timestamp stored for every request
+  - It rejects the first request of every new window
+  - It cannot count above 100 in one window
+  answer: 0
+  why: The counter resets at the boundary, so bursts on both sides of it all pass. Sliding windows and
+    token buckets smooth that.
+- q: 500,000 checks per second, and one Redis node handles about 100,000 operations per second. What is
+    the minimum number of shards?
+  choices:
+  - '1'
+  - '500'
+  - '5'
+  - '50'
+  answer: 2
+  why: 500,000 / 100,000 = 5. Add headroom in practice. Memory (about 2 GB) is not the limit, operations
+    are.
+- q: Each of 5 gateways enforces limit/5 of a user's 100 per second. Why can that reject honest users?
+  choices:
+  - Rates cannot be divided into equal parts
+  - It always allows too many requests through
+  - The gateways run out of memory for the counters
+  - The balancer may send most of a user's traffic to one gateway, which hits its share of 20
+  answer: 3
+  why: Uneven routing makes one gateway exceed its share while the others sit idle, although the total
+    is under the limit.
+- q: Two gateways read a counter at 99, both add 1 and write 100. The limit is 100. What went wrong and
+    what fixes it?
+  choices:
+  - The clocks differ on the two gateways
+  - The read-compare-write was not atomic, so use one atomic command or a server-side script
+  - Nothing went wrong, because 100 is allowed by the limit
+  - The counter was too small, so use a bigger integer type
+  answer: 1
+  why: Both saw room for one more. An atomic increment or a Lua script makes the step indivisible, so
+    the second caller sees 100.
+- q: The counter store is down. What should the limiter do by default for a normal API?
+  choices:
+  - Fail open (allow requests, with a local safety limit) and alert
+  - Fail closed and reject all requests until the counter store is back online
+  - Restart all the gateways to clear their state
+  - Queue every request until the counter store returns, then replay them
+  answer: 0
+  why: A limiter outage must not become a full outage. A local in-memory limit gives some protection meanwhile.
+- q: Local counters sync every 500 ms between 5 gateways with a limit of 100 per second. In the worst
+    case, how many requests can pass in one second?
+  choices:
+  - '50'
+  - Up to 1,000,000
+  - Exactly 100
+  - Up to about 500
+  answer: 3
+  why: Each gateway can spend up to the full limit before it hears from the others, so N gateways allow
+    up to N times the limit.

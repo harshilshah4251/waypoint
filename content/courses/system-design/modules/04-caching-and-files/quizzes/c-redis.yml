@@ -1,0 +1,56 @@
+questions:
+- q: Why can a Redis node that runs commands on one main thread still answer about 100,000 commands per
+    second?
+  choices:
+  - It writes every command to disk before replying
+  - It silently shards every key over all CPU cores
+  - It only supports reads, which are cheap
+  - Each command works on data in RAM and finishes in microseconds
+  answer: 3
+  why: RAM access and simple commands are very fast, so one thread is rarely the limit. The network usually
+    is.
+- q: You want a top-10 leaderboard that updates when players score. Which Redis type fits?
+  choices:
+  - Plain set
+  - String
+  - Sorted set
+  - List
+  answer: 2
+  why: A sorted set keeps members ordered by score, so ZREVRANGE gives the top 10 quickly. A plain set
+    has no order.
+- q: AOF with appendfsync everysec is configured. The server crashes. How much written data can you lose
+    at most, roughly?
+  choices:
+  - About one second of writes
+  - Nothing at all
+  - Everything since the last RDB snapshot, up to hours
+  - Only the keys that had a TTL
+  answer: 0
+  why: everysec forces the log to disk once per second. Only the always setting avoids that gap, and it
+    is slower.
+- q: A Redis Cluster has 16384 slots and 4 equal primaries. How many slots does each primary own?
+  choices:
+  - '2048'
+  - '4096'
+  - '1024'
+  - '8192'
+  answer: 1
+  why: 16384 / 4 = 4096 slots each. A key's slot is CRC16(key) mod 16384.
+- q: Keys user:{7}:profile and user:{7}:cart are used in one multi-key command. Why does the {7} help?
+  choices:
+  - Only the text in braces is hashed, so both keys land in one slot
+  - It makes Redis encrypt both keys with the same secret
+  - It copies the keys to every node in the cluster
+  - It lowers their TTL so that they expire together, even if they were set apart
+  answer: 0
+  why: A hash tag makes the slot depend only on the tagged part. Same slot means same node, so multi-key
+    commands can run.
+- q: A lock is made with SET lock NX PX 30000. The holder pauses for 40 seconds. What can go wrong?
+  choices:
+  - Redis deletes all other keys when a lock expires, to free the memory
+  - Nothing, since the lock stays forever until the holder releases it by hand
+  - The lock moves to another slot
+  - The lock expires and a second client takes it, so two clients act at once
+  answer: 3
+  why: Expiry frees the lock while the first client still believes it holds it. A fencing token on the
+    protected resource rejects the stale client.

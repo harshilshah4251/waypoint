@@ -1,0 +1,55 @@
+questions:
+- q: Why does the frontier keep a separate queue per host?
+  choices:
+  - To speed up DNS lookups for each host
+  - To avoid storing duplicate pages of one site
+  - 'To limit requests per site (politeness): each host waits for its next allowed time'
+  - To make the seen set smaller in memory
+  answer: 2
+  why: A single FIFO queue sends bursts of links from one site to different workers at once. Per-host
+    queues with a ready-time stop that.
+- q: A crawler fetches 1 billion pages a month. About how many pages per second is that? (A month is about
+    2.6 million seconds.)
+  choices:
+  - '38'
+  - '385'
+  - 3,850
+  - 38,500
+  answer: 1
+  why: 1,000,000,000 / 2,600,000 is about 385 per second.
+- q: A Bloom filter answers 'seen' for a URL we never fetched. What is this called and what happens?
+  choices:
+  - A false positive. The URL is skipped
+  - A false negative. The URL is fetched twice
+  - A hash collision in the frontier. The queue stops
+  - A crawl trap. The host is banned
+  answer: 0
+  why: Bloom filters never forget an inserted item, but can say 'seen' for new ones. The crawler loses
+    that URL for now.
+- q: 10 billion URLs at 10 bits each in a Bloom filter need how much memory?
+  choices:
+  - 80 GB
+  - 12.5 GB
+  - 1.25 GB
+  - 125 GB
+  answer: 1
+  why: 10e9 x 10 bits = 100e9 bits = 12.5e9 bytes. Exact 8-byte hashes would need 80 GB.
+- q: One host has 1,000 URLs and we allow 1 request per second to it. What is the least time to crawl
+    it?
+  choices:
+  - About 1,000 seconds (17 minutes), however many workers we add
+  - About 1,000 seconds divided by the number of workers
+  - About 1 second, since the workers fetch the 1,000 URLs in parallel
+  - About 10 seconds with a well tuned crawler and a fast network
+  answer: 0
+  why: The politeness rule caps the rate for that host. More workers help only across different hosts.
+- q: Which step makes `HTTP://Example.com:80/a?b=2&a=1#top` and `http://example.com/a?a=1&b=2` the same
+    URL?
+  choices:
+  - Reading robots.txt for the host
+  - Bloom filtering of the seen URLs
+  - URL normalization (lowercase host, drop default port and fragment, sort query)
+  - Content hashing of the page bodies
+  answer: 2
+  why: Normalization turns equal URLs into one spelling before the seen check. Content hashing handles
+    different URLs with the same page.

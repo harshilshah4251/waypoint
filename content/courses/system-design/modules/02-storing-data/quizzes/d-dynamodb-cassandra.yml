@@ -1,0 +1,56 @@
+questions:
+- q: A chat table has primary key (chat_id, sent_at). Which query is one fast single-partition read?
+  choices:
+  - All messages sent by user 7 in any chat
+  - The number of chats with more than 1000 messages
+  - The last 50 messages of chat 9
+  - Every message sent yesterday
+  answer: 2
+  why: chat_id picks one partition and sent_at is sorted inside it. The other queries match no key and
+    would scan many partitions.
+- q: With N=3 replicas, which setting guarantees a read sees the latest successful write?
+  choices:
+  - W=1, R=1 on fast SSDs
+  - W=1, R=2
+  - W=1, R=1
+  - W=2, R=2
+  answer: 3
+  why: 'R + W must be greater than N: 2 + 2 = 4 > 3, so every read set overlaps every write set. W=1,
+    R=2 sums to 3 and can miss.'
+- q: Why are LSM-tree writes fast?
+  choices:
+  - They wait for all replicas to sync before replying
+  - They append to a log, insert into memory, and write sorted files in sequence
+  - They update the exact row on disk, in place
+  - They skip the disk completely and keep every row in RAM until the node restarts
+  answer: 1
+  why: Sequential appends are cheap on both SSD and disk. The cost moves to reads and background compaction.
+- q: You pick the partition key 'country' for a table with users from 190 countries, 40 percent from one
+    country. What is the problem?
+  choices:
+  - There are too many partitions to manage
+  - Replicas cannot copy the table
+  - 'A hot partition: 40 percent of traffic hits one partition''s servers'
+  - Sort keys stop working for the users in that table
+  answer: 2
+  why: Capacity is per partition. A skewed or low-cardinality key concentrates load, so throttling begins
+    while others sit idle.
+- q: A DynamoDB global secondary index (GSI) is read right after a write to the base table. What can happen?
+  choices:
+  - The index may not show the write yet, because it updates asynchronously
+  - The base table is locked until the index catches up with the new write
+  - The read is always the newest value from the base table
+  - The read fails with an error from the index until the base table is unlocked
+  answer: 0
+  why: A GSI is eventually consistent with the base table, and strongly consistent reads are not available
+    on it.
+- q: You need a report that joins orders, users and products with free-form filters. Which choice fits
+    best?
+  choices:
+  - Cassandra with a secondary index on every column
+  - PostgreSQL
+  - DynamoDB with one big table
+  - Redis hashes
+  answer: 1
+  why: Key-based wide-column stores have no joins and expect known queries. A relational database handles
+    ad hoc joins.

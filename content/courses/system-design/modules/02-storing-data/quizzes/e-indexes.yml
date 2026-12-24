@@ -1,0 +1,53 @@
+questions:
+- q: A B-tree with fanout 100 stores 1,000,000 keys. About how many levels does it have?
+  choices:
+  - '6'
+  - 10,000
+  - '2'
+  - '3'
+  answer: 3
+  why: 100 to the power 3 is 1,000,000, so 3 levels. 10,000 is the number of pages a full scan reads.
+- q: Why can a hash index not answer "ids between 10 and 20" well?
+  choices:
+  - Hashing scatters neighboring keys, so no order is kept
+  - Hash indexes use too much memory for big tables
+  - Hash indexes only store text, not numbers
+  - Range queries need a primary key to work, and a hash index has none
+  answer: 0
+  why: A hash maps each key to a random-looking bucket. Neighbors in key order are not neighbors in storage.
+- q: You have an index on (city, age). Which query uses it to jump straight to the data?
+  choices:
+  - name = 'Ana' with no other condition
+  - city = 'Pune' and age > 60
+  - age = 30 and name = 'Ana' with no city
+  - age > 60 with no condition on city
+  answer: 1
+  why: A composite index helps when the query fixes the leftmost column. A query on age alone cannot use
+    the city-first order to jump.
+- q: Why do LSM trees usually write faster than B-trees on random inserts?
+  choices:
+  - They skip the write-ahead log entirely
+  - They never merge files, so reads stay cheap and writes stay simple
+  - They batch writes in memory and write sorted files sequentially
+  - They write less data in total to the disk
+  answer: 2
+  why: Sequential writes are cheaper than many small random page updates. LSM trees still rewrite data
+    later during compaction.
+- q: What does a larger size ratio T do in an LSM tree?
+  choices:
+  - Fewer levels, less write amplification
+  - More levels, less write amplification
+  - No change in levels
+  - Fewer levels, more write amplification
+  answer: 3
+  why: Bigger levels mean fewer of them, so reads check fewer files, but each merge rewrites more data.
+- q: A table has 1,000,000 rows, 100 rows per page, and a page read takes 0.1 ms. About how long does
+    a full scan take at that rate?
+  choices:
+  - 0.4 ms
+  - 10 ms
+  - 1 second
+  - 100 seconds
+  answer: 2
+  why: 10,000 pages times 0.1 ms is 1,000 ms, or 1 second. The B-tree lookup needs about 4 pages, which
+    is 0.4 ms.

@@ -1,0 +1,55 @@
+questions:
+- q: Which step turns the verbs in the requirements into code?
+  choices:
+  - Key methods
+  - Entities and classes
+  - Requirements
+  - Relations
+  answer: 0
+  why: Nouns become classes. Verbs become methods. Underline the verbs after you list the classes.
+- q: A shop has three discount rules and may add more. Which pattern fits best?
+  choices:
+  - A long if/elif chain in `Order`
+  - Strategy
+  - Observer
+  - Singleton
+  answer: 1
+  why: A strategy gives each rule its own class with the same method, so a new rule needs no change in
+    `Order`. The if/elif chain edits `Order` every time.
+- q: An order may go PAID to SHIPPED but not NEW to SHIPPED. What is the simplest way to enforce that?
+  choices:
+  - A check in every caller that changes the state
+  - A separate subclass of `Order` for every state it can have
+  - A transition table from each state to the states it may reach
+  - A comment next to the field that says the rule
+  answer: 2
+  why: A dictionary of allowed moves holds the rule in one place. State classes help only when states
+    also run different code.
+- q: An `Order` holds a list of `Item` objects. Which relation is that?
+  choices:
+  - Has-a
+  - Is-a
+  - Uses only, with no ownership
+  - Singleton
+  answer: 0
+  why: The order owns its items as parts, which is composition (has-a). Is-a would mean an order is a
+    special kind of item.
+- q: A total of 2500 cents with 10 percent off is computed as `2500 * 90 // 100`. Why whole cents and
+    integers?
+  choices:
+  - Integers run faster than floats on most CPUs
+  - Python has no float type for money
+  - Floats cannot store most decimal prices exactly, so sums drift
+  - Cents are required by law in every country
+  answer: 2
+  why: A float such as 0.10 is stored as a close binary value, not the exact one. Whole cents keep sums
+    exact. The result here is 2250.
+- q: What does an observer let `Order` avoid?
+  choices:
+  - Storing the items of the order in a list
+  - Computing the totals of the order lines
+  - Checking its own state before every change
+  - Knowing who needs to react to a change
+  answer: 3
+  why: '`Order` only calls its list of listeners. The email sender and the logger can change without any
+    edit to `Order`.'

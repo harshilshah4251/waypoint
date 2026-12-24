@@ -1,0 +1,55 @@
+questions:
+- q: 100,000 clients poll every 5 seconds. About how many requests per second hit the server?
+  choices:
+  - 5,000
+  - '500'
+  - 20,000
+  - 500,000
+  answer: 2
+  why: 100,000 / 5 = 20,000. Most of them return nothing new.
+- q: A server sends a live score to browsers, and the browser never sends data back. What is the simplest
+    fit?
+  choices:
+  - Server-sent events
+  - Polling every 100 ms
+  - A WebSocket with custom framing
+  - WebRTC
+  answer: 0
+  why: SSE is plain HTTP, one-way, and reconnects automatically. WebSocket would also work but needs more
+    to build.
+- q: Chat users A and B are connected to different gateway servers. How does B get A's message?
+  choices:
+  - Server 1 writes straight to B's socket on server 2
+  - A reconnects to B's server and sends it again
+  - B polls A's server every few seconds and asks if A has sent anything
+  - Servers share a pub/sub bus, and B's server is subscribed and pushes it
+  answer: 3
+  why: A socket lives on one server only, so servers pass messages through a shared bus such as Redis
+    or Kafka.
+- q: A WebSocket service uses a layer 7 balancer with a 60 s idle timeout and clients send nothing for
+    minutes. What breaks, and what fixes it?
+  choices:
+  - Idle connections are cut, so send a heartbeat more often than 60 s
+  - Messages reorder after 60 s
+  - TLS fails, so switch the service to HTTP/1.0
+  - Nothing breaks, since WebSockets ignore idle timeouts
+  answer: 0
+  why: Balancers close idle connections. A ping every 20 to 30 s keeps them open.
+- q: What does WebRTC need your servers for?
+  choices:
+  - Only a CDN to cache the video
+  - Signaling, and STUN or TURN servers when no direct path exists
+  - Nothing at all, since peers find each other
+  - All media must pass through your load balancer
+  answer: 1
+  why: Media usually goes peer to peer over UDP. Signaling swaps details; TURN relays when firewalls block
+    direct paths.
+- q: A server holding 50,000 WebSockets restarts and all clients retry after exactly 1 second. What is
+    the problem?
+  choices:
+  - The balancer uses layer 4 and cannot route the 50,000 connections to a new server
+  - Heartbeats stop working after a restart
+  - Clients get stale data from the old server
+  - 'A reconnect storm: 50,000 handshakes arrive at once'
+  answer: 3
+  why: Use exponential backoff with random jitter to spread the retries over time.

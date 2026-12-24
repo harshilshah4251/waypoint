@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+  var PYODIDE_SRI = "sha384-90so5tCKvl0xs9agU29IMKlAVzhfzFX7QO//YxQkRhJG58bBZrFN+2ZTRB026X5X";
   var cells = Array.prototype.slice.call(document.querySelectorAll(".cell"));
   var cfgEl = document.getElementById("py-config");
   if (!cells.length || !cfgEl) return;
@@ -24,6 +25,15 @@
     "_ipd.HTML = _ipd.Markdown = _ipd.Image = lambda *a, **k: a[0] if a else ''",
     "_ipy.display = _ipd; _ipy.get_ipython = lambda: None",
     "sys.modules.setdefault('IPython', _ipy); sys.modules.setdefault('IPython.display', _ipd)",
+    "# The browser build of numpy is 32-bit, so bincount refuses int64 input; cast it as desktop numpy would.",
+    "try:",
+    "    import numpy as _np",
+    "    _wp_bincount = _np.bincount",
+    "    def _wp_safe_bincount(x, weights=None, minlength=0):",
+    "        return _wp_bincount(_np.asarray(x).astype(_np.intp), weights, minlength)",
+    "    _np.bincount = _wp_safe_bincount",
+    "except ImportError:",
+    "    pass",
     "def _wp_new():",
     "    global _wp_ns",
     "    plt.close('all')",
@@ -58,9 +68,10 @@
 
   function setStatus(text, state) { statusEl.textContent = text; statusEl.setAttribute("data-state", state); }
 
-  function loadScript(src) {
+  function loadScript(src, integrity) {
     return new Promise(function (ok, fail) {
       var s = document.createElement("script");
+      if (integrity) { s.integrity = integrity; s.crossOrigin = "anonymous"; }
       s.src = src; s.onload = ok; s.onerror = function () { fail(new Error("could not load " + src)); };
       document.head.appendChild(s);
     });
@@ -86,7 +97,7 @@
     if (py) return Promise.resolve(py);
     if (loading) return loading;
     setStatus("Loading Python and " + cfg.packages.join(", ") + ". The first time takes about 15 seconds.", "loading");
-    loading = loadScript(PYODIDE + "pyodide.js")
+    loading = loadScript(PYODIDE + "pyodide.js", PYODIDE_SRI)
       .then(function () { return window.loadPyodide({ indexURL: PYODIDE }); })
       .then(function (p) { py = p; return p.loadPackage(cfg.packages.concat(cfg.micropip && cfg.micropip.length ? ["micropip"] : [])); })
       .then(function () {
@@ -198,8 +209,11 @@
       if (e.key === "Enter" && (e.shiftKey || e.ctrlKey || e.metaKey)) { e.preventDefault(); if (runnable(cell)) runUpTo(i); }
       else if (e.key === "Tab" && !e.shiftKey && !t.dataset.tabOut) {
         e.preventDefault();
-        t.setRangeText("    ", t.selectionStart, t.selectionEnd, "end");
-        t.dispatchEvent(new Event("input"));
+        // execCommand keeps the browser's undo stack; setRangeText is the fallback.
+        if (!(document.execCommand && document.execCommand("insertText", false, "    "))) {
+          t.setRangeText("    ", t.selectionStart, t.selectionEnd, "end");
+          t.dispatchEvent(new Event("input"));
+        }
       } else if (e.key === "Escape") { t.dataset.tabOut = "1"; }
     });
     t.addEventListener("blur", function () { delete t.dataset.tabOut; });

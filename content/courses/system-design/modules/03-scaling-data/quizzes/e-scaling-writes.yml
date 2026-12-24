@@ -1,0 +1,48 @@
+questions:
+- q: Why can replicas not scale writes the way they scale reads?
+  choices:
+  - Replicas cannot store data of any kind, only cached copies of reads
+  - Replicas are read-only copies, and every write still goes through the node that owns the data
+  - Writes are too small to be shared among nodes
+  - Replicas are always stale, even after a sync
+  answer: 1
+  why: A replica copies what the primary already did. To raise write capacity you must split the data
+    across owners, which is sharding.
+- q: Messages are sharded by chat_id, but one huge room sends most of the traffic and its shard runs hot.
+    What helps?
+  choices:
+  - Add read replicas for that shard, so that it can take the writes
+  - Shard by user id instead, even though one chat is then read from every shard
+  - Split that room's messages over several sub-keys, such as chat_id plus a bucket number
+  - Shard by timestamp, so that each new message goes to a new shard
+  answer: 2
+  why: chat_id suits a messages table because one chat is read from one shard. A very popular room still
+    makes a hot shard, so its writes are spread with a bucket added to the key. Replicas copy writes and
+    do not take them.
+- q: A hot like counter is split over 10 sub-keys. What is the cost?
+  choices:
+  - Reading the total needs 10 lookups and a sum
+  - The counter becomes private to one user
+  - Writes get 10 times slower on every call
+  - Nothing, since it is only one counter
+  answer: 0
+  why: Writes spread out, but the total is the sum of 10 keys. It may also be slightly old.
+- q: Each commit costs 1 ms fixed plus 0.02 ms per row. About how many rows per second with batches of
+    100 rows?
+  choices:
+  - 50,000 exactly
+  - 33,000
+  - '100'
+  - 1,000
+  answer: 1
+  why: A batch takes 1 + 100 x 0.02 = 3 ms, so 100 rows per 3 ms is about 33,000 rows per second. 50,000
+    is only the limit for huge batches.
+- q: A write-behind buffer flushes once per second. What is the main risk?
+  choices:
+  - Duplicate keys appear in the database after each flush of the buffer
+  - The database fills up faster than before
+  - A crash can lose up to one second of buffered writes
+  - Reads fail while the buffer is being flushed to the database
+  answer: 2
+  why: Acknowledged writes live only in memory until the flush. This is fine for view counts and wrong
+    for payments.

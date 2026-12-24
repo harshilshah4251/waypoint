@@ -1,0 +1,47 @@
+questions:
+- q: Hit rate is 0.8. A hit costs 1 ms. A miss costs 1 ms for the cache check plus 20 ms for the database.
+    What is the average read time?
+  choices:
+  - 1.2 ms
+  - 5.0 ms
+  - 16.8 ms
+  - 4.2 ms
+  answer: 1
+  why: Average = 0.8 x 1 + 0.2 x 21 = 0.8 + 4.2 = 5.0 ms. 4.2 ms is only the miss part.
+- q: Which strategy answers a write fastest, and what does it risk?
+  choices:
+  - Cache-aside; it risks losing writes when the app crashes before it updates the cache
+  - Write-through; it is slower because it writes to both stores, and the risk is stale reads from the
+    cache
+  - Write-behind; it risks losing acknowledged writes if the cache crashes before a flush
+  - Write-through; it risks losing acknowledged writes on a crash of the cache node
+  answer: 2
+  why: Write-behind returns after the cache write only. The database write happens later, so a crash loses
+    dirty entries.
+- q: In cache-aside, what should the application do after it writes a new value to the database?
+  choices:
+  - Delete (or update) the cache entry for that key
+  - Write the database again from the value held in the cache
+  - Flush the whole cache
+  - Nothing; the TTL will fix it quickly enough for any reader
+  answer: 0
+  why: Removing the entry makes the next read reload fresh data. Waiting for the TTL leaves stale data
+    visible for up to the TTL.
+- q: Popularity of keys changes every hour. Which eviction rule adapts fastest?
+  choices:
+  - No eviction
+  - LFU
+  - A longer TTL
+  - LRU
+  answer: 3
+  why: LRU only looks at recent use, so new popular keys enter quickly. LFU holds old counts and forgets
+    slowly.
+- q: What is the main reason to add a TTL to every cache entry?
+  choices:
+  - It increases the hit rate for popular keys
+  - It bounds how stale an entry can be
+  - It makes every cache read faster than before
+  - It removes the need for a database behind the cache
+  answer: 1
+  why: A TTL guarantees that even a missed invalidation is corrected after at most the TTL. It usually
+    lowers the hit rate slightly.

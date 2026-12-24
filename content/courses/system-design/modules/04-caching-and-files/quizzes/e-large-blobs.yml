@@ -1,0 +1,49 @@
+questions:
+- q: Why upload large files straight to object storage with a presigned URL?
+  choices:
+  - It is the only way to encrypt data in transit
+  - It removes the need for permissions on the bucket
+  - It makes the files smaller
+  - Your servers do not have to carry the bytes
+  answer: 3
+  why: The API only signs a link. The data goes client to storage, so your NICs and CPUs stay free.
+- q: 1,000 clients each upload at 20 Mbps through your API. What inbound traffic does the app tier see?
+  choices:
+  - 20 Mbps
+  - 20 Gbps
+  - 200 Mbps
+  - 2 Gbps
+  answer: 1
+  why: 1,000 x 20 Mbps = 20,000 Mbps = 20 Gbps. Outbound to storage doubles the use of the network cards.
+- q: The connection drops at 90 percent of a 1 GB upload. What do multipart and resumable uploads change?
+  choices:
+  - Only the failed part, or the missing parts, are sent again
+  - The checksum is skipped for the rest of the upload to save time
+  - Nothing changes, and the file restarts from byte zero on the next try
+  - The file is deleted by the storage service
+  answer: 0
+  why: Finished parts are kept. The client resends only what is missing.
+- q: What does a per-chunk checksum give you?
+  choices:
+  - Faster uploads on slow networks
+  - A smaller file after the upload
+  - Encryption of each chunk in transit, with one key for each chunk
+  - Detection of a chunk damaged in transit, so only that chunk is resent
+  answer: 3
+  why: If one bit changes, the checksum changes. The receiver can reject the chunk and ask again.
+- q: Why set a rule to abort incomplete multipart uploads?
+  choices:
+  - It speeds up the final join of the parts
+  - The object store requires it before any upload can start
+  - Parts of unfinished uploads stay stored and billed
+  - It signs the URL for the next upload
+  answer: 2
+  why: Abandoned parts are not visible as files, but they use storage until aborted.
+- q: A presigned URL is valid for 7 days and can be reused. What is the main risk?
+  choices:
+  - Anyone who gets the link can use it until it expires
+  - The URL becomes slower to use over time, as the signature ages
+  - The file is encrypted twice on every use
+  - No risk, since the URL is signed and only the storage service can read it
+  answer: 0
+  why: The signature grants access to whoever holds the URL. Use short lifetimes and one object per link.

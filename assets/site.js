@@ -12,9 +12,14 @@
   // Dark or light mode. The head script sets the first value.
   var themeBtn = document.querySelector(".theme-toggle");
   if (themeBtn) {
+    var syncTheme = function () {
+      themeBtn.setAttribute("aria-pressed", String(document.documentElement.getAttribute("data-theme") === "dark"));
+    };
+    syncTheme();
     themeBtn.addEventListener("click", function () {
       var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
+      syncTheme();
       try { localStorage.setItem("waypoint.theme", next); } catch (e) { /* private mode: skip */ }
     });
   }
@@ -32,6 +37,11 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && nav.classList.contains("open")) { btn.click(); btn.focus(); }
     });
+    if (window.matchMedia) {
+      var wide = window.matchMedia("(min-width: 901px)");
+      var closeOnWide = function () { if (wide.matches && nav.classList.contains("open")) btn.click(); };
+      if (wide.addEventListener) wide.addEventListener("change", closeOnWide); else if (wide.addListener) wide.addListener(closeOnWide);
+    }
   }
 
   // Highlight the current section in the outline.
@@ -73,53 +83,92 @@
     function render() {
       var done = Object.keys(mine.answered).length;
       var right = Object.keys(mine.answered).filter(function (k) { return mine.answered[k]; }).length;
-      scoreEl.textContent = done ? right + " of " + qs.length + " right" + (done < qs.length ? ", " + (qs.length - done) + " to go" : "") : qs.length + " questions";
+      scoreEl.textContent = done ? right + " of " + qs.length + " right" + (done < qs.length ? ", " + (qs.length - done) + " to go" : "") + ". Your first answer counts." : qs.length + " questions";
       mine.total = qs.length; mine.right = right; mine.done = done;
       store[slug] = mine; save(store);
     }
 
+    function clearMarks(q) {
+      q.classList.remove("is-right", "is-wrong");
+      Array.prototype.forEach.call(q.querySelectorAll(".choice"), function (c) { c.classList.remove("correct", "picked-wrong"); });
+      q.querySelector(".q-feedback").textContent = "";
+      q.querySelector(".q-why").hidden = true;
+    }
+    function mark(q, ok) {
+      var answer = q.getAttribute("data-answer");
+      q.classList.toggle("is-right", ok);
+      q.classList.toggle("is-wrong", !ok);
+      Array.prototype.forEach.call(q.querySelectorAll(".choice"), function (c) {
+        var inp = c.querySelector("input");
+        c.classList.toggle("correct", inp.value === answer);
+        c.classList.toggle("picked-wrong", inp.checked && !ok);
+      });
+      q.querySelector(".q-feedback").textContent = ok ? "Right." : "Not quite. The right answer is marked.";
+      q.querySelector(".q-why").hidden = false;
+    }
+
     qs.forEach(function (q, i) {
       var check = q.querySelector(".q-check");
-      var fb = q.querySelector(".q-feedback");
-      var why = q.querySelector(".q-why");
+      var retry = q.querySelector(".q-retry");
       var answer = q.getAttribute("data-answer");
+      var saved = mine.picked && mine.picked[String(i)];
+      if (saved !== undefined && saved !== null) {
+        var inp = q.querySelector('input[value="' + saved + '"]');
+        if (inp) { inp.checked = true; mark(q, saved === answer); retry.hidden = false; }
+      }
       q.addEventListener("change", function () {
         check.disabled = false;
-        q.classList.remove("is-right", "is-wrong");
-        fb.hidden = true; why.hidden = true;
+        clearMarks(q);
       });
       check.addEventListener("click", function () {
         var picked = q.querySelector("input:checked");
         if (!picked) return;
         var ok = picked.value === answer;
-        q.classList.toggle("is-right", ok);
-        q.classList.toggle("is-wrong", !ok);
-        Array.prototype.forEach.call(q.querySelectorAll(".choice"), function (c) {
-          var inp = c.querySelector("input");
-          c.classList.toggle("correct", inp.value === answer);
-          c.classList.toggle("picked-wrong", inp.checked && !ok);
-        });
-        fb.textContent = ok ? "Right." : "Not quite. The right answer is marked.";
-        fb.hidden = false; why.hidden = false;
+        mark(q, ok);
         if (!(String(i) in mine.answered)) { mine.answered[String(i)] = ok; }
+        mine.picked = mine.picked || {};
+        mine.picked[String(i)] = picked.value;
+        retry.hidden = false;
         render();
+      });
+      // Try again clears the marks only. The score keeps the first answer.
+      retry.addEventListener("click", function () {
+        Array.prototype.forEach.call(q.querySelectorAll("input"), function (x) { x.checked = false; });
+        clearMarks(q);
+        check.disabled = true;
+        retry.hidden = true;
+        if (mine.picked) { delete mine.picked[String(i)]; render(); }
       });
     });
     render();
   }
 
   // Ask Gemini: copy the prompt too, since Gemini may not fill its box from the link.
+  function toast(text) {
+    var t = document.createElement("div");
+    t.className = "toast"; t.setAttribute("role", "status");
+    t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add("gone"); }, 3200);
+    setTimeout(function () { t.remove(); }, 3600);
+  }
   Array.prototype.forEach.call(document.querySelectorAll(".ask-copy"), function (a) {
     a.addEventListener("click", function () {
-      if (!navigator.clipboard) return;
-      navigator.clipboard.writeText(a.getAttribute("data-prompt")).then(function () {
-        var t = document.createElement("div");
-        t.className = "toast"; t.setAttribute("role", "status");
-        t.textContent = "Prompt copied. If Gemini's box is empty, paste it there.";
-        document.body.appendChild(t);
-        setTimeout(function () { t.classList.add("gone"); }, 3200);
-        setTimeout(function () { t.remove(); }, 3600);
-      }, function () {});
+      var prompt = a.getAttribute("data-prompt");
+      var fail = function () { toast("Could not copy the prompt. Select the lesson text and paste it into Gemini."); };
+      if (!navigator.clipboard) { fail(); return; }
+      navigator.clipboard.writeText(prompt).then(function () {
+        toast("Prompt copied. If Gemini's box is empty, paste it there.");
+      }, fail);
+    });
+  });
+
+  // My log: notes kept in this browser only.
+  Array.prototype.forEach.call(document.querySelectorAll(".my-log textarea"), function (ta) {
+    var k = "waypoint.notes.v1/" + ta.getAttribute("data-key");
+    try { var v = localStorage.getItem(k); if (v) ta.value = v; } catch (e) { /* storage off */ }
+    ta.addEventListener("input", function () {
+      try { localStorage.setItem(k, ta.value); } catch (e) { /* storage off */ }
     });
   });
 
@@ -179,7 +228,14 @@
       var c = b.closest("[data-progress-course]").getAttribute("data-progress-course");
       if (!window.confirm("Clear your progress for this course? This only affects this browser.")) return;
       Object.keys(done).forEach(function (k) { if (k.indexOf(c + "/") === 0) delete done[k]; });
-      saveDone(done); paint();
+      saveDone(done);
+      var qd = load();
+      Object.keys(qd).forEach(function (k) { if (k.indexOf(c + "/") === 0) delete qd[k]; });
+      save(qd);
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf("waypoint.notes.v1/" + c + "/") === 0) localStorage.removeItem(k); });
+      } catch (e) { /* storage off */ }
+      paint();
     });
   });
   window.addEventListener("storage", function (e) { if (e.key === PKEY) { done = loadDone(); paint(); } });
