@@ -1,0 +1,58 @@
+questions:
+- q: A click happened at 12:00:58 but reached the processor at 12:01:03. In which one-minute window does
+    event-time processing count it?
+  choices:
+  - '12:00'
+  - Neither, it is dropped
+  - Both
+  - '12:01'
+  answer: 0
+  why: Event time uses the timestamp from when the click happened. Processing time would count it in the
+    12:01 window.
+- q: Which window type has a fixed size and no overlap?
+  choices:
+  - Global
+  - Tumbling
+  - Sliding
+  - Session
+  answer: 1
+  why: Tumbling windows are consecutive, equal, non-overlapping slices. Sliding windows overlap, and session
+    windows end after a gap.
+- q: You raise the watermark allowed delay from 1 second to 30 seconds. What changes?
+  choices:
+  - More late events are dropped, and results come out sooner
+  - Nothing changes, because it only affects the checkpoints
+  - Fewer late events are dropped, but results come out later
+  - State is no longer stored for the late events
+  answer: 2
+  why: A larger delay waits longer for stragglers, so counts are more complete, and each window fires
+    later. It trades latency for correctness.
+- q: After a crash, Flink restores state from a checkpoint and rewinds Kafka offsets to the same moment.
+    Why are counts not doubled?
+  choices:
+  - State and offsets were saved together, so replayed events meet state that never included them
+  - It restarts all the counts at zero after the crash
+  - It deletes the events that it already processed once
+  - Kafka removes the duplicate events by itself
+  answer: 0
+  why: 'The snapshot is consistent: the state matches the offsets. Events after the offset are processed
+    again onto the older state, so each counts once.'
+- q: A job needs to count each user's clicks, and nothing else, with no windows, and results can lag a
+    minute. What is the simplest fit?
+  choices:
+  - A batch job that runs once a year over the logs
+  - A plain consumer that increments a counter in a database
+  - A search engine with a click index
+  - A full Flink cluster with RocksDB state
+  answer: 1
+  why: Without windows, joins or big state, a stateless consumer plus a database is simpler to run. Add
+    Flink when those needs appear.
+- q: You set the checkpoint interval to 300 seconds instead of 30. What is the likely effect?
+  choices:
+  - Exactly-once stops working for the sink
+  - More overhead and faster recovery
+  - Watermarks stop moving forward
+  - Less overhead, but more events to re-read after a crash
+  answer: 3
+  why: Fewer checkpoints cost less during normal work, but the last snapshot is older, so recovery replays
+    more events.

@@ -1,0 +1,51 @@
+questions:
+- q: Which problem does adding read replicas to a primary-replica setup NOT solve?
+  choices:
+  - Write capacity
+  - Surviving a server loss
+  - Read capacity
+  - Lower read latency for faraway users
+  answer: 0
+  why: Every write still goes through the primary. Splitting writes needs sharding.
+- q: Async replication, replica 50 ms behind, 2000 writes per second. About how many acknowledged writes
+    can a primary crash lose?
+  choices:
+  - '0'
+  - '2000'
+  - '10'
+  - '100'
+  answer: 3
+  why: 2000 writes per second times 0.05 s is 100 writes that were acknowledged but not yet shipped.
+- q: N = 3 replicas, W = 2, R = 2. Why does a read always see the latest acknowledged write?
+  choices:
+  - Replicas are always synchronous with each other
+  - A write set and a read set of 2 out of 3 must share a replica
+  - All reads go to the primary only
+  - Timestamps are always correct on every node
+  answer: 1
+  why: Because R + W = 4 > 3, the two sets cannot be disjoint. At least one replica is in both.
+- q: N = 5, W = 2, R = 2. What can you say about reads?
+  choices:
+  - They may miss the latest write, since R + W = 4 is not above 5
+  - They are faster than reads with W = 1
+  - They always fail until a repair finishes
+  - They always see the latest write
+  answer: 0
+  why: With R + W <= N a read set can miss the write set entirely.
+- q: Two regions accept writes to the same row. Which statement about last-write-wins is true?
+  choices:
+  - It merges both values into one record automatically, using the field names
+  - It requires synchronous replication between the regions
+  - It never loses data, because it keeps both writes and the later one wins
+  - It keeps the later timestamp and drops the other write, and clock error can pick the wrong one
+  answer: 3
+  why: LWW is simple but discards one write, and clocks on different servers disagree by milliseconds
+    or more.
+- q: What is split brain?
+  choices:
+  - A quorum that is too small to serve a read
+  - A replica that is far behind the primary and serves old data
+  - Two servers both act as primary and accept conflicting writes
+  - A shard that has grown too large and must be split in two
+  answer: 2
+  why: It happens when failover goes wrong. A majority-based election prevents two leaders at once.

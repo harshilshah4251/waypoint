@@ -1,0 +1,53 @@
+questions:
+- q: 1 million drivers send a position every 4 seconds. About how many location writes per second?
+  choices:
+  - About 25,000
+  - About 250,000
+  - About 4 million
+  - About 4,000
+  answer: 1
+  why: 1,000,000 / 4 = 250,000 per second. This, not the ride requests, is the heavy write load.
+- q: Why keep only the latest driver position in an in-memory index and not in the main SQL database?
+  choices:
+  - SQL cannot store numbers with this much precision
+  - SQL has no index type that works on a position
+  - Memory is cheaper than disk for keeping the history
+  - The value is overwritten every 4 seconds, so durable writes at 250,000 per second are wasted
+  answer: 3
+  why: Only the newest position matters for matching, and drivers re-send it within seconds. History goes
+    to a log.
+- q: A grid cell is as wide as the search radius. How many cells does a query look at?
+  choices:
+  - '9'
+  - '1'
+  - '4'
+  - '100'
+  answer: 0
+  why: The cell of the pickup and its 8 neighbours cover the whole circle. Then an exact distance filter
+    removes drivers outside it.
+- q: Two matchers pick the same nearest driver at once, without a lock. What happens?
+  choices:
+  - The driver is cloned and serves both riders at the same time
+  - The map is corrupted for the other drivers in the same cell
+  - Both riders wait on one driver, and one of them loses an offer window
+  - Both riders get the driver in the same trip and share the fare
+  answer: 2
+  why: Only one can win the driver, so the other offer is wasted and that rider must retry. A lock sends
+    the second matcher to the next driver.
+- q: Why still do a conditional update in the database after the lock?
+  choices:
+  - The lock stores the fare for the trip
+  - A lock can expire or be lost, so the database must make the final check that the driver is still available
+  - Locks make the database faster on each update
+  - SQL needs the update to sort the drivers by distance
+  answer: 1
+  why: The TTL means a lock can disappear while an offer is open. The database row is the source of truth.
+- q: With 100,000 drivers spread over a city, a grid query checks about 1,400 drivers instead of 100,000.
+    What is the saving?
+  choices:
+  - About 7 times
+  - About 700 times
+  - About 70 times
+  - None
+  answer: 2
+  why: 100,000 / 1,400 is about 70. Real cities are denser in the centre, so cell sizes should adapt.

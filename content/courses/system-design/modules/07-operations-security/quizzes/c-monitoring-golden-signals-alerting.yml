@@ -1,0 +1,53 @@
+questions:
+- q: 95 requests take 100 ms and 5 take 3,000 ms. What is the mean latency?
+  choices:
+  - 3,000 ms
+  - 1,550 ms
+  - 245 ms
+  - 100 ms
+  answer: 2
+  why: (95 x 100 + 5 x 3,000) / 100 = 245 ms. No request took 245 ms, which is why p50 and p99 tell more.
+- q: A page makes 20 independent backend calls and 5 percent of calls are slow. About what share of page
+    loads see at least one slow call?
+  choices:
+  - 64 percent
+  - 20 percent
+  - 5 percent
+  - 95 percent
+  answer: 0
+  why: 'One minus the chance that all 20 are fast: 1 - 0.95^20 = 0.64. Tail latency matters more as the
+    fan-out grows.'
+- q: Which are the four golden signals?
+  choices:
+  - CPU, memory, disk and network
+  - Latency, traffic, errors and saturation
+  - Uptime, cost, speed and security
+  - Metrics, logs, traces and alerts
+  answer: 1
+  why: The SRE book names latency, traffic, errors and saturation. CPU, memory, disk and network list
+    resources, and metrics, logs, traces and alerts list data types.
+- q: Why is user_id a bad label on a metric?
+  choices:
+  - It changes the mean of the metric whenever a new user appears in the data
+  - Metrics cannot hold text of any kind
+  - It is a secret that metrics must not store
+  - Millions of values make millions of time series, which overloads the metrics store
+  answer: 3
+  why: Each distinct label value creates a new series. Put high-cardinality ids in logs or traces.
+- q: You see high p99 latency. Which tool shows which service in the call chain causes it?
+  choices:
+  - A DNS record
+  - A bigger dashboard
+  - A trace
+  - The mean of the CPU metric
+  answer: 2
+  why: A trace splits one request's time across services and calls, so the slow span stands out.
+- q: Which alert is best to page a person at night?
+  choices:
+  - CPU is above 85 percent on one server in the pool for five minutes
+  - The error rate burns the SLO budget 14 times too fast for an hour
+  - A deploy finished on the staging cluster and all the tests were green
+  - A disk is 60 percent full on one host, and it grows slowly each day
+  answer: 1
+  why: It describes a symptom that users feel and calls for action now. The others are causes, slow trends
+    or normal events.

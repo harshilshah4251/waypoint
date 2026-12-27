@@ -1,0 +1,57 @@
+questions:
+- q: A service must be up 99.9 percent of a 30-day month. About how many minutes of downtime are allowed?
+  choices:
+  - '432'
+  - '0.43'
+  - '43'
+  - '4.3'
+  answer: 2
+  why: A 30-day month has 43,200 minutes, and 0.1 percent of that is 43.2. Four nines would give about
+    4.3 minutes.
+- q: Three components in series are each 99.9 percent available and fail independently. What is the chain
+    availability?
+  choices:
+  - About 99.7 percent
+  - About 99.99 percent
+  - About 99.9 percent
+  - About 97 percent
+  answer: 0
+  why: 'Series multiplies: 0.999 cubed is about 0.997. The chain is worse than any one part.'
+- q: Two independent copies are each 99 percent available and either can serve a request. What is the
+    pair's availability?
+  choices:
+  - 100 percent, since one copy is always up
+  - 98 percent, because the two risks add up
+  - 99.99 percent
+  - 99 percent, the same as one copy
+  answer: 2
+  why: Both are down with probability 0.01 x 0.01 = 0.0001, so the pair is up 99.99 percent. It is never
+    exactly 100 percent.
+- q: Why can two replicas in the same rack give much less than the calculated parallel availability?
+  choices:
+  - Parallel availability only works for databases, not for servers or other stateless tiers
+  - The formula needs three copies before it gives any benefit
+  - Replicas always slow each other down when they share a rack and one power feed
+  - They share failure causes such as one power feed, so failures are not independent
+  answer: 3
+  why: The parallel formula assumes independent failures. A shared power supply or a bad deploy takes
+    down every copy together.
+- q: What is the difference between an SLO and an SLA?
+  choices:
+  - An SLO is for databases only, and an SLA is for web servers and APIs only
+  - An SLO is an internal target, and an SLA is a contract with consequences
+  - An SLA is measured every day, but an SLO is a wish that is never measured
+  - They mean the same thing, and the two names are used by different teams
+  answer: 1
+  why: The SLO guides the team. The SLA is a customer agreement with penalties, so it is usually set looser
+    than the SLO.
+- q: Your 30-day SLO is 99.9 percent and you have used 50 minutes of full outage. What does the error
+    budget say?
+  choices:
+  - The SLO resets now and the budget is full again
+  - Availability is 50 percent for the whole month
+  - You are fine, because 50 is below the 100 minutes that the SLO allows for the month
+  - The budget of 43.2 minutes is spent, so slow risky releases and fix reliability
+  answer: 3
+  why: The budget is 0.1 percent of 43,200 minutes, about 43.2. Fifty minutes is over it, so the policy
+    says to focus on reliability.

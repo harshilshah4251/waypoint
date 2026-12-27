@@ -1,0 +1,47 @@
+questions:
+- q: A limit is 10 requests per 10 seconds with a fixed window counter. How many requests can pass in
+    a 1-second span across a window boundary?
+  choices:
+  - Exactly 11
+  - At most 5
+  - Up to 20
+  - At most 10
+  answer: 2
+  why: Ten can arrive at the end of one window and ten at the start of the next, so the fixed window allows
+    twice the limit.
+- q: Which algorithm lets a quiet caller send a burst but holds a long-run average?
+  choices:
+  - Fixed window counter
+  - Counting open connections only
+  - No algorithm can
+  - Token bucket
+  answer: 3
+  why: A full bucket pays for a burst, and the refill rate bounds the average.
+- q: A service runs on 10 servers, each with its own local counter allowing 100 requests per minute. What
+    is the real limit for one caller?
+  choices:
+  - Up to 1,000 per minute
+  - 100 per minute
+  - 10 per minute
+  - Exactly 100 per server and 100 in total
+  answer: 0
+  why: 'If the caller''s requests are spread across servers, each counts separately: 10 x 100. Use a shared
+    counter or split the limit.'
+- q: Why put a rate limiter at the API gateway or edge?
+  choices:
+  - It removes the need for any other limit deeper in the system
+  - Abusive traffic is rejected before it uses app capacity
+  - It needs no state, so it cannot lose any counters
+  - It can see every business rule of the application
+  answer: 1
+  why: The edge rejects early and cheaply, but it has limited business context, so per-user plan rules
+    often stay in the service.
+- q: The Redis store that holds counters goes down. What must the design decide?
+  choices:
+  - Delete the limit and tell clients to slow down on their own
+  - Use a bigger window until the store comes back
+  - Nothing, since rate limiting stops by itself when Redis is gone
+  - Fail open (allow requests) or fail closed (reject them)
+  answer: 3
+  why: Failing open keeps the service usable but unprotected. Failing closed protects it but blocks everyone.
+    Choose on purpose.

@@ -1,0 +1,102 @@
+title: Queues, streams and workflows
+summary: Message queues and event streams, Kafka, back pressure and queueing math, jobs that run for minutes,
+  stream processing, and workflows that span several services.
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - sqlite3
+lessons:
+- slug: a-queues-and-streams
+  title: Message queues and event streams
+  notebook: lessons/a-queues-and-streams.ipynb
+  quiz: quizzes/a-queues-and-streams.yml
+  minutes: 32
+  summary: Queues versus logs, delivery guarantees, ordering by key, consumer groups and dead-letter queues,
+    each as a small model.
+  goal: Choose between a queue and a log, explain at-most, at-least and exactly-once, and keep order for
+    one key.
+  try_it:
+  - 'Predict first: set `LOSS_ACK` to `0.2`. How many duplicate runs does at-least-once make? Run and
+    check.'
+  - Change the partition count from 6 to 12. At how many consumers does throughput stop growing?
+  - Set `POISON = 0.2`. How many messages go to the dead-letter queue?
+  used_later: 'Used later in: Kafka, "Jobs that run for minutes", "Workflows that span services", and
+    Idempotency (module 06).'
+- slug: b-kafka
+  title: Kafka
+  notebook: lessons/b-kafka.ipynb
+  quiz: quizzes/b-kafka.yml
+  minutes: 30
+  summary: Topics, partitions, offsets, consumer groups, retention and per-partition ordering. You build
+    a partitioned log with consumer offsets and chart consumer parallelism.
+  goal: Explain why order holds only per partition, why a group cannot use more consumers than partitions,
+    and when a log beats a queue.
+  try_it:
+  - 'Predict first: change `partitions = 6` to `12`. Where does the blue line flatten now?'
+  - In the log cell, change `MiniTopic(partitions=3)` to `MiniTopic(partitions=1)`. Is ordering still
+    correct? What do you lose?
+  - 'Crash a consumer: call `group.poll("c1", commit=False)` twice. What does that show about commits
+    and repeated delivery?'
+  used_later: 'Builds on: Handling heavy write traffic (module 03). Used later in: Stream processing (lesson E), and
+    the news feed, trending items and click counting designs.'
+- slug: c-back-pressure-queueing
+  title: Back pressure and queueing math
+  notebook: lessons/c-back-pressure-queueing.ipynb
+  quiz: quizzes/c-back-pressure-queueing.yml
+  minutes: 28
+  summary: How waiting time grows with utilization, Little's law, and why bounded queues and rejection
+    keep a service alive in overload.
+  goal: Compute time in system from utilization, size capacity with Little's law, and explain back pressure.
+  try_it:
+  - 'Predict first: set `MU` to `200`. What is the time in system at utilization 0.9? Run and check.'
+  - Set the bounded queue limit to 10. What happens to rejections and to peak wait?
+  - Make the overload 150 per second. How long is the peak wait with an unbounded queue?
+  used_later: 'Used later in: Timeouts and retries and circuit breakers (module 06), and Rate limiting
+    (module 07).'
+- slug: d-slow-jobs
+  title: Jobs that run for minutes
+  notebook: lessons/d-slow-jobs.ipynb
+  quiz: quizzes/d-slow-jobs.yml
+  minutes: 35
+  summary: A job queue with workers, leases, heartbeats, retries and a dead-letter queue. A tick-by-tick
+    model compares lease settings, and a second model counts status polls.
+  goal: Run slow work so that it survives crashes, and report its status without flooding the API.
+  try_it:
+  - 'Predict first: set `crash_p = 0.0`. Which line changes most, and why?'
+  - Try a heartbeat lease of 5 s. Does anything get worse?
+  - In the polling cell, set `cap = 60`. How many polls does the 30-minute job take now?
+  used_later: 'Used later in: the video upload and streaming (transcoding) and web crawler designs.'
+- slug: e-stream-processing
+  title: Stream processing with Flink
+  notebook: lessons/e-stream-processing.ipynb
+  quiz: quizzes/e-stream-processing.yml
+  minutes: 30
+  summary: Windows, state, checkpoints, and event time against processing time with watermarks. You count
+    clicks per window three ways and recover from a crash without double counting.
+  goal: Choose a window type, explain watermarks and late events, and describe how checkpoints give exactly-once
+    state after a failure.
+  try_it:
+  - 'Predict first: in the window cell, set the delay probability from `0.2` to `0.6`. Which counting
+    method gets worse, and which stays close to the truth if the watermark delay is 10?'
+  - In the checkpoint cell, change `crash_at=13` to `crash_at=4`. How many events are re-read, and why
+    does the answer stay the same?
+  - 'Set `CHECK_EVERY = 20`. Crash at 13: what does the snapshot hold, and how many events are re-read?'
+  used_later: 'Builds on: Kafka (lesson B). Used later in: Monitoring (module 07), and the trending items
+    and click counting designs.'
+- slug: f-workflows
+  title: Workflows that span services
+  notebook: lessons/f-workflows.ipynb
+  quiz: quizzes/f-workflows.yml
+  minutes: 35
+  summary: Sagas with compensation, workflow engines and the outbox pattern. You count orphaned orders,
+    lost events and duplicate messages in three small models.
+  goal: Run a process across services so that failures leave no half-finished state.
+  try_it:
+  - 'Predict first: set payment failure to `0.20`. What is the new success rate? Compare with `0.98 *
+    0.80 * 0.95`.'
+  - Set `CRASH = 0.2` in the outbox cell. How do duplicates change, and does the deduplicated count change?
+  - Change the workflow crash chance from `0.10` to `0.50`. What happens to the average attempts?
+  used_later: 'Used later in: Idempotency (module 06), and the ticket booking (hold, pay, confirm) and
+    file sync (upload, commit) designs.'

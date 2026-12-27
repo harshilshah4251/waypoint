@@ -1,0 +1,53 @@
+questions:
+- q: Why does an LRU cache use both a dictionary and a linked list?
+  choices:
+  - The list makes lookups faster than the dictionary does
+  - The dictionary finds an entry in O(1) and the list moves it to the front in O(1)
+  - The dictionary keeps the order of use
+  - Python requires two structures for any cache
+  answer: 1
+  why: Neither structure alone does both jobs in constant time. A list alone needs a scan to find a key.
+    A plain dictionary has no cheap way to track use order.
+- q: Capacity is 3 and the calls are set a, set b, set c, get a, set d. Which key is evicted on `set d`?
+  choices:
+  - c
+  - d
+  - a
+  - b
+  answer: 3
+  why: After `get a` the order is a, c, b (most recent first). `b` is last, so it goes. A first-in-first-out
+    cache would drop `a`.
+- q: Why does the node store its own key?
+  choices:
+  - Nodes in Python must always have a key, or the list cannot link them
+  - To count how many hits the node has had since it was added
+  - To delete the dictionary entry when the tail node is evicted
+  - To sort the list by key at each insert
+  answer: 2
+  why: Eviction removes the tail node, then needs its key to delete the matching dictionary entry in O(1).
+- q: What is the role of the sentinel nodes at both ends of the list?
+  choices:
+  - They store the most popular keys at the two ends of the list
+  - They remove special cases for the first and last real node
+  - They make the list safe to use from several threads at the same time
+  - They count the number of entries in the list for the capacity check
+  answer: 1
+  why: With sentinels every real node has a neighbor on both sides, so remove and add need no `if` for
+    the ends.
+- q: 20,000 requests, hit rate 0.7. How many requests reach the slow source?
+  choices:
+  - 6,000
+  - 14,000
+  - '700'
+  - 30,000
+  answer: 0
+  why: The miss rate is 1 - 0.7 = 0.3, and 0.3 x 20,000 = 6,000. The 14,000 figure is the number of hits.
+- q: Why compare your cache with an `OrderedDict` version on random operations?
+  choices:
+  - It makes the cache faster than before
+  - Two independent implementations that always agree make a hidden bug unlikely
+  - It measures the memory of the cache
+  - OrderedDict is required in every LRU cache
+  answer: 1
+  why: If the hand-written list logic had a bug, the two would disagree on some operation. This catches
+    cases you did not think to write by hand.

@@ -1,0 +1,57 @@
+questions:
+- q: Which HTTP status code lets a browser remember the redirect and stop asking the service?
+  choices:
+  - 301 (moved permanently)
+  - 410 (gone for good)
+  - 404 (not found at all)
+  - 302 (found, a temporary move)
+  answer: 0
+  why: Browsers may cache a 301 and skip our server next time. That saves load but we lose expiry and
+    click counts. A 302 asks again each time.
+- q: 10 million new URLs per day and 100 redirects per new URL. About how many redirects per second on
+    average?
+  choices:
+  - About 1,160
+  - About 116,000
+  - About 11,600
+  - About 116
+  answer: 2
+  why: 1 billion redirects per day divided by 86,400 seconds is about 11,600 per second. The 116 figure
+    is the creates per second.
+- q: Why hand each app server a range of 1,000 counter values instead of asking the counter for every
+    create?
+  choices:
+  - Ranges make the codes shorter than codes taken one at a time
+  - It removes the shared counter as a per-request bottleneck
+  - It stops people from guessing the next code
+  - It makes the database smaller
+  answer: 1
+  why: One call per 1,000 creates is a thousand times less traffic to the counter. Ranges do nothing for
+    code length or guessability.
+- q: With 3.5 trillion possible 7-character codes and 18 billion stored, what is the chance that the next
+    random code is taken?
+  choices:
+  - About 50%
+  - About 5%
+  - About 0.5%
+  - About 0.005%
+  answer: 2
+  why: 18.25 billion / 3.52 trillion is about 0.5%. One retry fixes it, so random codes still work at
+    this size.
+- q: Why shard a URL table by hash of the code and not by code range when codes come from a counter?
+  choices:
+  - New codes are sequential, so a range shard would take all new writes
+  - Range shards cannot store text codes, only whole numbers
+  - Hashing makes lookups return the newest row first on every shard
+  - Hashes are shorter than the codes
+  answer: 0
+  why: Counter codes grow in order, so the newest range is a hot shard. A hash spreads them evenly.
+- q: A cache holds 1% of the links and, on a more skewed workload than the lesson's model, answers 80%
+    of requests. The store handled 58,000 reads per second without a cache. What is the store load now?
+  choices:
+  - About 46,400 per second
+  - About 11,600 per second
+  - About 580 per second
+  - About 58,000 per second
+  answer: 1
+  why: 'Only 20% of requests miss: 0.2 x 58,000 = 11,600. The 46,400 figure is the hits.'

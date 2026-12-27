@@ -16,7 +16,7 @@ python _build/factory.py        # writes dist/
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open http://127.0.0.1:8000/. Python in the lessons runs in the reader's browser with Pyodide, loaded from cdn.jsdelivr.net.
+Open http://127.0.0.1:8000/. Python in the lessons runs in the reader's browser with Pyodide, loaded from cdn.jsdelivr.net (checked with a pinned SRI hash). Running Python needs network access to that CDN; offline readers see the saved outputs only.
 
 ## Add content
 
@@ -35,7 +35,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). In short: a course is `content/courses/<
 
 ## Credits
 
-The Robotics course builds on [PythonRobotics](https://github.com/AtsushiSakai/PythonRobotics) by Atsushi Sakai and contributors (MIT License). Its files are vendored unchanged under `content/courses/robotics/vendor/PythonRobotics/` with the licence. Fonts, KaTeX, highlight.js and Pyodide keep their own licences, listed on the site's credits page and in `_build/third_party/LICENSE-THIRD-PARTY.txt`.
+The Robotics course builds on [PythonRobotics](https://github.com/AtsushiSakai/PythonRobotics) by Atsushi Sakai and contributors (MIT License). Its files are vendored unchanged under `content/courses/robotics/vendor/PythonRobotics/` with the licence.
+
+The System Design course adapts parts of [The System Design Primer](https://github.com/donnemartin/system-design-primer) by Donne Martin (CC BY 4.0).
+
+Fonts, KaTeX, highlight.js and Pyodide keep their own licences, listed on the site's credits page and in `_build/third_party/LICENSE-THIRD-PARTY.txt`.
 
 ## Run the notebooks locally
 

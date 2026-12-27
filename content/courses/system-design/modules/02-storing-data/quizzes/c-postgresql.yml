@@ -1,0 +1,55 @@
+questions:
+- q: In PostgreSQL, what does an UPDATE do to a row?
+  choices:
+  - Locks the whole table until the commit finishes
+  - Copies the row to a replica first and then changes it
+  - Writes a new row version and marks the old one ended
+  - Overwrites the bytes of the row in place on the page
+  answer: 2
+  why: MVCC keeps old versions so readers with older snapshots still see consistent data. VACUUM later
+    removes versions nobody needs.
+- q: At the default read committed level, a transaction runs the same SELECT twice, and another transaction
+    commits a change in between. What happens?
+  choices:
+  - Both reads return the same result
+  - The second read blocks until the other transaction ends
+  - The transaction is aborted
+  - The second read may return the new value
+  answer: 3
+  why: Read committed takes a new snapshot for each statement. Repeatable read would keep the first snapshot.
+- q: A table has 10 million rows and 6 indexes. What is the main cost of the 6 indexes?
+  choices:
+  - Every insert and update must also update 6 more structures
+  - The table cannot have a primary key at all once it has 6 indexes on it
+  - Replicas cannot copy the table once it has 6 indexes
+  - Reads get slower, because each of the 6 indexes must be read for every query
+  answer: 0
+  why: Indexes speed up reads but each one adds write work and disk space. Index only columns you filter,
+    join or sort on.
+- q: An index exists on (city, signup_date). Which query can use it well?
+  choices:
+  - WHERE signup_date = '2026-01-01' only
+  - WHERE city = 'Oslo'
+  - WHERE lower(email) = 'a@x.com'
+  - None, composite indexes need all columns equal
+  answer: 1
+  why: A composite B-tree is sorted by its first column first. The left-most column rule means a filter
+    on city alone can use it, but signup_date alone cannot.
+- q: A B-tree node holds about 300 keys. About how many levels does a billion-row index need?
+  choices:
+  - About 1000
+  - About 1 million
+  - About 4
+  - About 30
+  answer: 2
+  why: 300^3 is 27 million and 300^4 is about 8 billion, so 4 levels cover a billion rows. That is why
+    lookups stay fast.
+- q: Your app sends 80,000 writes per second. What does that say about a single PostgreSQL primary?
+  choices:
+  - It is probably too much, so use sharding or a different store for that data
+  - It is fine, so add more replicas to share the 80,000 writes between them
+  - Add more indexes so that the writes are spread over more structures on disk
+  - Increase the isolation level to serializable
+  answer: 0
+  why: Replicas copy writes but do not take them. One primary handles roughly 5,000 to 20,000 writes per
+    second, so split the data or change store.

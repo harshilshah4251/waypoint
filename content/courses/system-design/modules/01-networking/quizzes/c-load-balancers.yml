@@ -1,0 +1,56 @@
+questions:
+- q: You need to send /api traffic to one pool and /images traffic to another behind one domain. Which
+    balancer?
+  choices:
+  - Layer 4
+  - Either, they see the same data
+  - Layer 7
+  - DNS round robin only
+  answer: 2
+  why: Only layer 7 reads the URL path. Layer 4 sees addresses and ports.
+- q: Requests vary a lot in cost, from 10 ms to 200 ms. Which algorithm usually gives the best tail latency?
+  choices:
+  - Round robin
+  - Hash of client IP
+  - Random
+  - Least connections
+  answer: 3
+  why: Least connections avoids busy servers. Round robin ignores queues and piles slow requests on one
+    server.
+- q: Health checks run every 5 s and 2 failures mark a server down. A server dies and takes 500 req/s.
+    About how many requests can fail in the worst case before it is removed?
+  choices:
+  - '500'
+  - 5,000
+  - 2,500
+  - 25,000
+  answer: 1
+  why: Worst delay is 5 x 2 = 10 s, and 10 s x 500 req/s = 5,000. Retries on another server reduce what
+    users see.
+- q: What is the main cost of sticky sessions?
+  choices:
+  - Uneven load and lost state when a server dies
+  - Requests get larger because of the session cookie
+  - Layer 4 balancers can no longer be used at all
+  - More TLS handshakes for every request
+  answer: 0
+  why: Heavy users pin a server and its in-memory sessions vanish on failure. Shared session storage avoids
+    both.
+- q: Why is a deep health check that calls the database on every server risky?
+  choices:
+  - It makes the database respond faster for every client
+  - It only works with a layer 4 load balancer
+  - A database hiccup can mark every server down at once
+  - It breaks TLS between the balancer and the servers
+  answer: 2
+  why: Shared dependency trouble then removes the whole fleet from rotation. Check local readiness and
+    alarm on shared parts.
+- q: Which is a single point of failure in a design with 10 app servers?
+  choices:
+  - One of the ten app servers behind the balancer
+  - A single load balancer instance with no standby
+  - The CDN that serves static files
+  - A health check that polls each server every few seconds and removes failed ones
+  answer: 1
+  why: If the only balancer dies, all traffic stops. Cloud balancers run as fleets; self-managed ones
+    need a standby pair.

@@ -1,0 +1,87 @@
+title: Caching and files
+summary: Cache layers and strategies, what goes wrong with caches, Redis, blob storage, and how to upload
+  and serve big files.
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - sqlite3
+lessons:
+- slug: a-caching-layers-strategies
+  title: Caching layers and strategies
+  notebook: lessons/a-caching-layers-strategies.ipynb
+  quiz: quizzes/a-caching-layers-strategies.yml
+  minutes: 30
+  summary: Where caches live, how cache-aside, write-through and write-behind differ, and how LRU, LFU
+    and TTL choose what to drop.
+  goal: Pick a cache write strategy and an eviction rule, and measure the latency and database load of
+    each with a model.
+  try_it:
+  - 'Predict first: set `FLUSH_EVERY` to `500`. Do database writes and `max dirty keys` go up or down?
+    Run and check.'
+  - Change the write share from 0.2 to 0.5. Which strategy gains the most over cache-aside?
+  - Set the TTL in the eviction model to `50`. What happens to the hit rate after the shift?
+  used_later: 'Used later in: Cache problems, Redis, and the read-heavy worked designs.'
+- slug: b-cache-problems
+  title: 'Cache problems: stampede, hot keys, invalidation, consistency'
+  notebook: lessons/b-cache-problems.ipynb
+  quiz: quizzes/b-cache-problems.yml
+  minutes: 30
+  summary: Four ways a cache fails in production (stampede, hot key, stale entry, split state) with a
+    model and a fix for each.
+  goal: Predict what a hot-key expiry, a hot key and an overlapping read and write do to a cache, and
+    choose a fix.
+  try_it:
+  - 'Predict first: set `REBUILD_MS` to `50`. How many rebuilds start without protection? Run and check.'
+  - Change `HOT_SHARE` to `0.7`. How many copies of the key keep every node under 20,000 requests per
+    second?
+  - Raise the slowest read time to 100 ms. Which fix still works?
+  used_later: 'Used later in: Redis (lesson C), and the worked designs that use a cache.'
+- slug: c-redis
+  title: Redis
+  notebook: lessons/c-redis.ipynb
+  quiz: quizzes/c-redis.yml
+  minutes: 28
+  summary: 'An in-memory data structure server: its types, persistence, cluster slots and the five jobs
+    teams give it. You build a sorted-set leaderboard and a slot calculator.'
+  goal: Name Redis data types, explain RDB and AOF persistence and hash slots, and pick Redis for a cache,
+    rate limiter, leaderboard, lock or pub/sub.
+  try_it:
+  - 'Predict first: in the leaderboard, give `bo` a score of 300, the same as `cy`. Which one is ranked
+    higher? Run and check, then think about why ties break by member name.'
+  - Give every key the hash tag `{1}` by writing `f"{{1}}:user:{i}"` in the key list. What does the bar
+    chart look like, and why is that bad for a real cluster?
+  - Add a fourth node by changing the `owners` ranges to four equal parts. How many keys does each node
+    get?
+  used_later: 'Builds on: "Many users, one item: locks and holds" and Handling heavy read traffic (module 03). Used
+    later in: Rate limiting (module 07), and the rate limiter service and trending items designs.'
+- slug: d-blob-storage
+  title: Blob storage (S3)
+  notebook: lessons/d-blob-storage.ipynb
+  quiz: quizzes/d-blob-storage.yml
+  minutes: 28
+  summary: Objects and keys, strong read-after-write, durability arithmetic, presigned URLs, multipart
+    upload and a CDN in front. You sign a request, simulate multipart uploads and compute eleven nines.
+  goal: Store large files with object storage, upload them safely with presigned URLs and multipart, and
+    explain what durability numbers mean.
+  try_it:
+  - 'Predict first: change the loss probability to `1e-9` (nine nines). How many years until you expect
+    to lose one of 10 million objects?'
+  - In the presign cell, add 1,000 seconds to `now` for the "on time" case. What does the store answer?
+  - In the multipart cell set `P_FAIL = 0.2`. Which layout gains most from small parts, and why?
+  used_later: 'Used later in: "Uploading and serving big files" (lesson E), and the file sync and video
+    upload and streaming designs.'
+- slug: e-large-blobs
+  title: Uploading and serving big files
+  notebook: lessons/e-large-blobs.ipynb
+  quiz: quizzes/e-large-blobs.yml
+  minutes: 35
+  summary: Presigned URLs, multipart parts, per-chunk checksums and resumable uploads. You find the part
+    size that wastes the fewest bytes on a flaky link.
+  goal: Upload and download big files without carrying the bytes on your servers.
+  try_it:
+  - 'Predict first: set `MEAN_BETWEEN_DROPS_MB = 1000`. Does the best part size move up or down?'
+  - In the checksum cell, corrupt chunk 3 as well. What does the server do with it?
+  - Set `UPLOADS = 100`. Does the app tier still need many servers for direct upload through the API?
+  used_later: 'Used later in: the file sync and video upload and streaming designs.'

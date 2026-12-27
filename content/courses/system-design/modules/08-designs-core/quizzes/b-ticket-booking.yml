@@ -1,0 +1,55 @@
+questions:
+- q: Two buyers read a seat as 'available' at the same moment and both write 'sold'. What is this called?
+  choices:
+  - Eventual consistency working as designed by the store
+  - A cache miss on the seat row
+  - A deadlock between the two buyers
+  - A race condition leading to a double sale
+  answer: 3
+  why: The result depends on timing between a read and a later write. A single conditional update closes
+    the gap.
+- q: Which statement makes the hold step safe without a separate lock?
+  choices:
+  - SELECT status, then UPDATE if the seat is free
+  - Retry the SELECT until it returns 'available', then write
+  - UPDATE seat SET status='held' WHERE id=? AND status='available', then check rows changed
+  - Cache the seat as held in the browser of the buyer
+  answer: 2
+  why: Check and change happen in one atomic statement, so only one buyer sees one changed row. SELECT
+    then UPDATE is the race.
+- q: Why does the hold query also match rows with status 'held' and held_until in the past?
+  choices:
+  - To speed up the index on the seat table for the busiest events
+  - To let anyone steal a held seat from its owner during payment
+  - To count the number of holds in the system for the sales report
+  - So an expired hold is free without any cleanup job
+  answer: 3
+  why: The clock is part of the WHERE clause, so correctness does not depend on a timer firing on time.
+- q: One million users want 50,000 seats and the booking service can take 100 new shoppers per second.
+    What is the best use of a waiting room?
+  choices:
+  - Reject every request after the first 50,000 arrive
+  - Admit users at about 100 per second in a fair order, and tell late users early when it sells out
+  - Give seats to the users with the fastest network
+  - Admit all users at once and add retries for the failures
+  answer: 1
+  why: The queue matches the admission rate to what the booking service can take. Letting everyone in
+    makes retries pile up.
+- q: The seat map is cached for 2 seconds. A user clicks a seat that was just taken. What happens?
+  choices:
+  - The hold request fails with 409 and the user picks another seat
+  - The cache is corrupted until the next deploy
+  - The payment provider refuses the charge
+  - The seat is sold twice to different buyers, one from each cached map
+  answer: 0
+  why: Availability on the map is a hint. The conditional update in the database is the real check.
+- q: 30,000 users refresh the map every 5 seconds. With 10 cache nodes and a 2-second TTL, about how many
+    reads per second reach the origin?
+  choices:
+  - 30,000
+  - 6,000
+  - '5'
+  - '60'
+  answer: 2
+  why: 'Each node refreshes once per TTL: 10 / 2 = 5 reads per second. Without a cache it would be 30,000
+    / 5 = 6,000.'

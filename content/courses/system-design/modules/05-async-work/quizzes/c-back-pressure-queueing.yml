@@ -1,0 +1,44 @@
+questions:
+- q: A service handles 100 requests per second when busy and receives 90 per second. What is the average
+    time in system for the M/M/1 model?
+  choices:
+  - 100 ms
+  - 10 ms
+  - 1,000 ms
+  - 90 ms
+  answer: 0
+  why: W = 1 / (100 - 90) = 0.1 s = 100 ms. At 99 per second it would be 1,000 ms.
+- q: Utilization goes from 0.9 to 0.99 on a single server. What happens to the average time in system?
+  choices:
+  - It stays about the same
+  - It halves
+  - It grows 10%
+  - It grows about 10 times
+  answer: 3
+  why: W = 1 / (mu - lambda). The gap mu - lambda drops from 0.1 mu to 0.01 mu, so W grows 10 times.
+- q: By Little's law, 500 requests per second with an average 200 ms in the system means about how many
+    requests are in flight?
+  choices:
+  - '500'
+  - '2.5'
+  - '100'
+  - '700'
+  answer: 2
+  why: L = lambda x W = 500 x 0.2 = 100 requests.
+- q: Why is an unbounded queue risky during overload?
+  choices:
+  - It lowers the arrival rate automatically as it fills
+  - Waits grow until clients time out, and the server works on requests nobody waits for
+  - It uses less memory than a bounded queue of the same speed
+  - It rejects too many requests while the queue is still empty and idle
+  answer: 1
+  why: A queue gains (lambda - mu) requests per second. Late requests are served after the client gave
+    up, which wastes capacity.
+- q: Which is a form of back pressure?
+  choices:
+  - Return 429 when the queue is full so clients slow down
+  - Add more retries to clients
+  - Remove timeouts so that waiting requests never fail, however long they wait
+  - Make the queue unbounded
+  answer: 0
+  why: Back pressure tells the sender to slow down or stop. Retrying harder adds load.

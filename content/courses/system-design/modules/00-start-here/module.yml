@@ -1,0 +1,74 @@
+title: Start here
+summary: What a good design answer shows, a six-step plan for any design question, back-of-the-envelope
+  estimates, and the numbers that tell you whether one machine is enough.
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+lessons:
+- slug: a-what-a-design-question-checks
+  title: What a good design answer shows
+  notebook: lessons/a-what-a-design-question-checks.ipynb
+  quiz: quizzes/a-what-a-design-question-checks.yml
+  minutes: 15
+  summary: A design question is an open task you solve by talking and drawing. A good answer solves the
+    stated problem, holds up at the stated scale, names its trade-offs, and is easy to follow.
+  goal: Name the four qualities a good design answer shows and list the habits that show each one.
+  try_it:
+  - 'Predict first: add `"asks about users and scale"` and `"says what is out of scope"` to `candidate_a`.
+    How much does the first score move? Why only that one?'
+  - Remove `"takes a hint and changes course"` from `candidate_b`. Which quality drops, and by how many
+    points?
+  - Write your own habit for each quality. What would you add to `HABITS`?
+  used_later: 'Used later in: every worked design in modules 08 and 09, which aims for the same four qualities.'
+- slug: b-answer-plan
+  title: A plan for any design question
+  notebook: lessons/b-answer-plan.ipynb
+  quiz: quizzes/b-answer-plan.yml
+  minutes: 25
+  summary: 'Six steps: clarify, size it, data and API, first design, hard parts, wrap up. A link shortener
+    shows each step, and a model splits a 45-minute slot.'
+  goal: Walk a design question through the six steps of the answer plan and split a 45-minute slot across
+    them.
+  try_it:
+  - 'Predict first: in `budget`, call it with 30 minutes. How many minutes does "Clarify" get? Is that
+    enough to ask five questions?'
+  - 'Create 70 links in the `Shortener` and print the last code. How many symbols is it? When does the
+    first 2-symbol code appear (hint: `encode(62)`)?'
+  - 'Pick a service you use (a chat app, a photo site). Write steps 1 to 3 in six lines: two features,
+    two numbers from sizing, two records, and three API calls.'
+  used_later: 'Used later in: modules 08 and 09, which use these six steps as headings.'
+- slug: c-back-of-the-envelope
+  title: Back-of-the-envelope estimates
+  notebook: lessons/c-back-of-the-envelope.ipynb
+  quiz: quizzes/c-back-of-the-envelope.yml
+  minutes: 25
+  summary: Turn daily users into average and peak queries per second, storage, bandwidth and servers,
+    and do the same sums in your head with 100,000 seconds per day.
+  goal: Compute average and peak QPS, storage and bandwidth from daily users, and round them on a whiteboard.
+  try_it:
+  - 'Predict first: set `peak_factor=10` in `estimate`. What is the new server count? Do the math by hand
+    first.'
+  - 'Make it a photo app: `bytes_per_write=2_000_000` and `writes_per_user=0.3`. Predict the stored TB
+    over 5 years, then run. Which number made it big?'
+  - A chat service has 50 million DAU and 40 messages sent per user per day. Estimate average and peak
+    write QPS on paper, then check with `estimate`.
+  used_later: 'Used later in: the numbers in lesson D, and the step 2 (size it) calculator in every worked
+    design.'
+- slug: d-numbers-to-know
+  title: Numbers to know and does it fit on one box
+  notebook: lessons/d-numbers-to-know.ipynb
+  quiz: quizzes/d-numbers-to-know.yml
+  minutes: 25
+  summary: The latency ladder, and the rough limits of one machine, one Postgres, one Redis, one Kafka
+    broker and one network link. A model checks whether a workload fits on one box.
+  goal: Recall the main latency and capacity numbers and use them to decide whether one node is enough.
+  try_it:
+  - 'Predict first: change `peak_factor` to 10 for the link shortener. Which line gets close to 0.5 first?
+    Check your guess.'
+  - Chat has `replication=1`. Set it to 3 and rerun. Which utilization changes, and by how much?
+  - Add a workload of your own. Choose `dau`, reads and writes per user and sizes. Which limit hits first?
+  - Raise `LIMITS["Postgres reads (QPS)"]` to 100,000, as for a very large machine with all data in memory.
+    Does any verdict change?
+  used_later: 'Used later in: caching, sharding, queues and every worked design that must justify a split.'

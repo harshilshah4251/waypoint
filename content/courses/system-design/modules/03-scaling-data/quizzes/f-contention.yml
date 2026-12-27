@@ -1,0 +1,56 @@
+questions:
+- q: Two requests read a free seat, then both write their name. What is this called?
+  choices:
+  - A race condition that causes a double booking
+  - A cache miss on the seat row
+  - A deadlock between the two requests
+  - Replica lag between two copies of the row
+  answer: 0
+  why: Both checks passed on the same old value, and the writes did not know about each other. A deadlock
+    is two parties waiting on each other.
+- q: A row is at version 7. Request A runs UPDATE ... WHERE version = 7 and succeeds. Request B then runs
+    the same statement. What happens to B?
+  choices:
+  - The database blocks A until B has finished, then applies both in order
+  - B gets version 7 again and tries once more
+  - B updates 0 rows, so B must re-read and retry or fail
+  - B also succeeds and overwrites what A wrote
+  answer: 2
+  why: A's write moved the row to version 8, so B's WHERE clause matches nothing. B learns it lost and
+    acts on that.
+- q: Which fits best when most requests do not clash, and holding a lock during slow work is costly?
+  choices:
+  - Pessimistic lock
+  - No protection
+  - Global lock for the whole table
+  - Optimistic version check
+  answer: 3
+  why: Optimistic checks cost nothing while you work and only fail on a real clash. Under heavy clashes
+    they waste retries.
+- q: A Redis lock has a TTL of 10 s. The holder pauses for 30 s and then writes. What protects the data?
+  choices:
+  - A check at the database such as a version number or fencing token
+  - The lock itself, because the holder still thinks that it has the lock
+  - Nothing can protect the data in this case
+  - A longer TTL of 60 s on the lock
+  answer: 0
+  why: The lock expired and another holder may have written. A longer TTL only makes the pause less likely.
+    The storage must reject the stale write.
+- q: Why use a hold (reservation) for ticket purchases?
+  choices:
+  - Holds remove the need to check availability at all when a buyer clicks
+  - Holds make the database faster for every query that reads a seat
+  - Payment takes minutes, and a database lock cannot stay open that long
+  - Holds replace the payment step
+  answer: 2
+  why: A timed hold claims the seat without keeping a lock open while the user pays. It expires if the
+    user leaves.
+- q: Request 1 locks seat A then seat B. Request 2 locks seat B then seat A. What can happen?
+  choices:
+  - A double booking
+  - A cache stampede
+  - Nothing, locks are fair
+  - A deadlock
+  answer: 3
+  why: Each holds one lock and waits for the other. Lock in one agreed order, such as by id, to avoid
+    it.

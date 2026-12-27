@@ -1,0 +1,55 @@
+questions:
+- q: A fixed window allows 5 requests per 10 seconds. What is the most it can allow in 0.2 seconds?
+  choices:
+  - '10'
+  - '5'
+  - '2'
+  - '0.5'
+  answer: 0
+  why: Five requests at the end of one slot and five at the start of the next are both allowed. That is
+    twice the limit.
+- q: Which algorithm stores a timestamp for every allowed request?
+  choices:
+  - Token bucket
+  - Sliding log
+  - Fixed window
+  - All three
+  answer: 1
+  why: The sliding log keeps a queue of timestamps, so memory grows with the limit. The other two keep
+    two numbers per key.
+- q: A token bucket has capacity 4 and refills 2 tokens per second. It is empty at time 0. When is the
+    next request allowed?
+  choices:
+  - At 1 second
+  - At 2 seconds
+  - At 0.5 seconds
+  - At 0.25 seconds
+  answer: 2
+  why: One token needs 1 / 2 = 0.5 seconds. The decision's `retry_after` is 0.5.
+- q: Why should a denied request not use a token or enter the log?
+  choices:
+  - Denied requests are never real traffic
+  - A client that keeps retrying would keep its count full and never recover
+  - Python forbids adding a denied request to a list
+  - It saves a few bytes of memory only
+  answer: 1
+  why: If denials counted, retries would extend the block forever. Only allowed requests change the state.
+- q: Why does `allow` take `now` as an argument instead of reading the clock?
+  choices:
+  - Tests can pass exact times and need no sleeping
+  - It lowers the memory used by the limiter for each key it tracks
+  - Python has no clock that gives the time with enough precision
+  - The clock is slow on most machines
+  answer: 0
+  why: Injected time makes every test fast and repeatable, and it lets the model replay a whole minute
+    instantly.
+- q: Five servers each run an in-memory limiter of 100 requests per minute for the same client. What can
+    the client send per minute in total?
+  choices:
+  - Unlimited
+  - '100'
+  - '500'
+  - '20'
+  answer: 2
+  why: Each server counts on its own, so the limits add up to 5 x 100 = 500. A shared store such as Redis
+    fixes this.

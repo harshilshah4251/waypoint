@@ -1,0 +1,106 @@
+title: Worked designs I
+summary: 'Six full designs that follow the six-step answer plan: a URL shortener, ticket booking for big
+  events, file sync across devices, a news feed, a chat app and ride matching. Each has an estimates calculator
+  and a runnable model of its hardest part.'
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - sqlite3
+lessons:
+- slug: a-url-shortener
+  title: URL shortener
+  notebook: lessons/a-url-shortener.ipynb
+  quiz: quizzes/a-url-shortener.yml
+  minutes: 35
+  summary: 'A full worked design: short codes, a redirect path that stays fast under a hundred reads per
+    write, and a store that scales by key.'
+  goal: Walk the six-step answer plan for a URL shortener and show with numbers how to generate unique
+    codes, cache the redirect path and shard by code.
+  try_it:
+  - 'Predict first: set `READ_RATIO = 1000` in the estimates. Which numbers grow? Storage should not change.
+    Why?'
+  - Change `CODE_LEN` from 3 to 4 in the collision model. How many retries are left for 100,000 codes?
+  - Use `sizes = [10, 100, 1_000]` in the hit-rate cell. What happens to the store load at peak?
+  used_later: 'Builds on: Unique IDs (module 02), Handling heavy read traffic (module 03) and caching (module 04). Used
+    later in: the other worked designs, which reuse the same six steps.'
+- slug: b-ticket-booking
+  title: Ticket booking for big events
+  notebook: lessons/b-ticket-booking.ipynb
+  quiz: quizzes/b-ticket-booking.yml
+  minutes: 40
+  summary: 'A full worked design focused on contention: no seat sold twice, holds that expire, and a waiting
+    room for a flash crowd.'
+  goal: Walk the six-step answer plan for ticket booking and show with a database model how a conditional
+    update stops double sales, then size a waiting room.
+  try_it:
+  - 'Predict first: in the double-sale model set `SEATS = 200`. Fewer buyers fight for each seat. Do naive
+    double sales go up or down?'
+  - In the hold demo set `HOLD_SECONDS = 30`. When can B get seat 7?
+  - In the waiting-room model double `ADMIT_PER_S`. Does the sell-out time halve?
+  used_later: 'Builds on: "Many users, one item: locks and holds" (module 03) and "Workflows that span
+    services" (module 05). Used later in: the ride matching design (one driver, many riders).'
+- slug: c-file-sync
+  title: File sync across devices
+  notebook: lessons/c-file-sync.ipynb
+  quiz: quizzes/c-file-sync.yml
+  minutes: 40
+  summary: 'A full worked design: chunked, resumable uploads straight to blob storage, a metadata service,
+    and a change log that keeps devices in sync.'
+  goal: Walk the six-step answer plan for file sync and show with models why content-defined chunks upload
+    less, why chunk-level resume matters, and how a change log with versions settles conflicts.
+  try_it:
+  - 'Predict first: make the insert in the middle: `data[:100_000] + b"0123456789" + data[100_000:]`.
+    Do the fixed chunks still all change?'
+  - Set `P_FAIL = 0.001`. How many whole-file attempts now?
+  - In the sync model let `b.save(...)` run before `a.save(...)`. Who gets the conflicted copy?
+  used_later: 'Builds on: "Uploading and serving big files" (module 04) and "Workflows that span services"
+    (module 05). Used later in: the chat app design (device cursors).'
+- slug: d-news-feed
+  title: News feed
+  notebook: lessons/d-news-feed.ipynb
+  quiz: quizzes/d-news-feed.yml
+  minutes: 40
+  summary: 'A full worked design: fan-out on write and on read, the celebrity problem, cursor paging and
+    a ranking cache.'
+  goal: Walk the six-step answer plan for a news feed and use models to pick a fan-out threshold, page
+    without duplicates and size a ranking cache.
+  try_it:
+  - 'Predict first: set `FOLLOWING = 200`. Which strategy gets worse, and why? (Read the lookups column.)'
+  - Set `NEW_POSTS = 20`. How many duplicates does offset paging show now?
+  - Set `SESSION_GAP_S = 600`. What happens to the hit rate at a 60 second TTL?
+  used_later: 'Builds on: Unique IDs (module 02), Handling heavy read traffic and Handling heavy write traffic (module 03). Used later
+    in: the chat app and ride matching designs (queues and caches).'
+- slug: e-chat
+  title: Chat app
+  notebook: lessons/e-chat.ipynb
+  quiz: quizzes/e-chat.yml
+  minutes: 40
+  summary: 'A full worked design: persistent connections, routing between gateways, delivery receipts,
+    an offline inbox and group messages.'
+  goal: Walk the six-step answer plan for chat and use models to compare delivery guarantees on a lossy
+    network, replay an offline inbox and cost group fan-out.
+  try_it:
+  - 'Predict first: set `LOSS = 0.5`. Which protocol degrades fastest?'
+  - 'Make Ben offline for more messages: change `store.after(1)` to `store.after(0)`. Does the screen
+    still end in order?'
+  - Set `POINTER = 300`. Does the single copy still win? Why?
+  used_later: 'Builds on: "Pushing live updates to users" (module 01) and Unique IDs (module 02). Used
+    later in: the ride matching design (pushing offers to drivers).'
+- slug: f-ride-sharing
+  title: Ride matching
+  notebook: lessons/f-ride-sharing.ipynb
+  quiz: quizzes/f-ride-sharing.yml
+  minutes: 40
+  summary: 'A full worked design: a stream of driver locations, a grid index for proximity search, and
+    a lock so one driver gets one offer at a time.'
+  goal: Walk the six-step answer plan for ride sharing and use models to cut a nearby-driver search with
+    a grid and to compare matching with and without a driver lock.
+  try_it:
+  - 'Predict first: set `N_DRIVERS = 200_000` in the grid model. How many distance checks per query now?
+    (Twice as many drivers in the same area.)'
+  - Set `ACCEPT = 0.3`. Which design suffers more from drivers who decline?
+  - Set `N_RIDES = 10`. When do the two designs stop differing?
+  used_later: 'Builds on: "Finding things nearby" (module 02) and "Many users, one item: locks and holds"
+    (module 03).'

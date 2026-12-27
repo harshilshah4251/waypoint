@@ -1,0 +1,56 @@
+questions:
+- q: What does CAP actually force you to choose?
+  choices:
+  - Two of consistency, availability and partition tolerance, at all times
+  - Between speed and cost
+  - Between consistency and availability while a partition lasts
+  - Between SQL and NoSQL
+  answer: 2
+  why: Partitions happen on real networks, so the choice is what to do during one. Without a partition
+    a system can be both consistent and available.
+- q: During a partition a replica refuses reads that it cannot confirm are current. Which side of CAP
+    is that?
+  choices:
+  - Both
+  - AP
+  - Neither; it is eventual consistency
+  - CP
+  answer: 3
+  why: It keeps answers correct and gives up availability for those requests.
+- q: What does the E-L-C part of PACELC describe?
+  choices:
+  - A trade between latency and consistency when there is no partition
+  - How many replicas to keep in each region
+  - How the system behaves during a partition, when some nodes cannot talk
+  - Which encryption levels to apply to the data at rest and in transit
+  answer: 0
+  why: Even with a healthy network, waiting for replicas to agree costs time. Else, choose Latency or
+    Consistency.
+- q: A user posts a comment and refreshes, and the comment is missing because the read went to a lagging
+    replica. Which model fixes this?
+  choices:
+  - Partition tolerance
+  - Eventual consistency
+  - Sharding
+  - Read-your-writes
+  answer: 3
+  why: Read-your-writes guarantees the author sees their own write, for example by reading their recent
+    data from the primary or by passing a version token.
+- q: A primary in one region waits for the slower of two remote replicas at 70 ms and 140 ms. About how
+    long does each write take?
+  choices:
+  - 210 ms
+  - 70 ms
+  - 140 ms
+  - 1 ms
+  answer: 2
+  why: The write waits for the slowest replica it depends on, and the trips run in parallel, so about
+    140 ms. Waiting for only a majority would be about 70 ms.
+- q: Which feature most needs linearizable reads?
+  choices:
+  - Checking whether a username is free before creating it
+  - A news feed of recent posts that is rebuilt every few minutes
+  - A view counter on a video that only needs to be roughly right
+  - A like counter on a popular post that many users update at once
+  answer: 0
+  why: Two clients must not both think the name is free. A stale read breaks uniqueness.

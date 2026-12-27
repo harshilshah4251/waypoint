@@ -1,0 +1,51 @@
+questions:
+- q: A count-min sketch estimates an item's count. How does the estimate relate to the true count?
+  choices:
+  - It is always exact for the top items
+  - It is never higher, and can be lower
+  - It can be higher or lower with equal chance
+  - It is never lower, and can be higher
+  answer: 3
+  why: Collisions only add counts to a cell. The minimum over d rows picks the least polluted cell, but
+    it is still at least the truth.
+- q: How is the estimate read from a count-min sketch with 5 rows?
+  choices:
+  - Take the maximum of the 5 cells the item hashes to
+  - Take the minimum of the 5 cells the item hashes to
+  - Sum the 5 cells that the item hashes to
+  - Take the average of the 5 cells the item hashes to
+  answer: 1
+  why: Each cell is at least the true count. The smallest one has the fewest collisions.
+- q: Why partition the event stream by item id for top-K?
+  choices:
+  - All events of an item reach one worker, so the global top K lies in the union of local top K lists
+  - It removes the need for windows in the job
+  - It lets us skip the merge step at the end
+  - It balances the load perfectly across all workers
+  answer: 0
+  why: An item's count is never split across workers. The merger needs only K items per worker. Hot items
+    can still overload a partition.
+- q: How do you get the last 60 minutes with one count-min sketch per minute?
+  choices:
+  - Use only the newest sketch and ignore the rest
+  - Rebuild the answer from the raw events each time
+  - Take the largest of the 60 sketches, cell by cell
+  - Add the 60 sketches cell by cell and drop the oldest each minute
+  answer: 3
+  why: Sketches are linear, so the sum of the sketches is the sketch of the combined events.
+- q: 500,000 events per second for one hour. How many events are in the window?
+  choices:
+  - 180 million
+  - 18 billion
+  - 1.8 billion
+  - 500 million
+  answer: 2
+  why: 500,000 x 3,600 = 1,800,000,000.
+- q: One viral item sends most events to one partition. What is a standard fix?
+  choices:
+  - Drop its events, since one item cannot be so popular
+  - Split its key with a random salt over sub-partitions and add the counts when merging
+  - Switch to a tumbling window for that one item
+  - Make the sketch wider so that it holds more counts
+  answer: 1
+  why: Salting spreads the load. The partial counts are summed at the merge step, so the total stays correct.

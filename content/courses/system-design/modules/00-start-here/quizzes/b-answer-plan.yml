@@ -1,0 +1,53 @@
+questions:
+- q: What is the order of the six steps in the answer plan?
+  choices:
+  - Size it, clarify, first design, data and API, hard parts, wrap up
+  - Clarify, first design, size it, hard parts, data and API, wrap up
+  - Data and API, clarify, size it, hard parts, first design, wrap up
+  - Clarify, size it, data and API, first design, hard parts, wrap up
+  answer: 3
+  why: 'Each step feeds the next: the features decide what to measure, the numbers decide what to store
+    and serve, the records and calls shape the boxes, and the boxes show what is hard.'
+- q: Which line belongs in step 2 (size it)?
+  choices:
+  - Users can open a short link
+  - A redirect answers in under 100 ms
+  - 1 million new links per day is about 12 per second
+  - The service stores each short link in a Link record
+  answer: 2
+  why: 'Step 2 holds only the numbers: traffic, storage and bandwidth. Opening a link is a feature and
+    the 100 ms limit is a quality target, so both belong to step 1. The Link record belongs to step 3.'
+- q: In a 45-minute slot, about how much time do the hard parts get in the lesson's split?
+  choices:
+  - 10 minutes
+  - 18 minutes
+  - 5 minutes
+  - 40 minutes
+  answer: 1
+  why: The hard parts get about 18 of 45 minutes, the largest block. Clarify gets 5 and the first design
+    gets 10.
+- q: A base-62 code of 7 symbols can name how many links?
+  choices:
+  - About 62 billion links
+  - About 7 thousand links
+  - About 3.5 trillion
+  - About 3.5 million links
+  answer: 2
+  why: 62^7 is about 3.5 x 10^12. At 1 million new links per day that lasts thousands of years.
+- q: Why do you write numbers such as '100 million redirects per day' in step 2?
+  choices:
+  - They are the final answer to the design question
+  - Interviewers need them to grade how neatly you write and spell on the board
+  - To fill the time while the interviewer reads the prompt
+  - Words such as 'big' and 'fast' do not choose a design, but numbers do
+  answer: 3
+  why: The hard parts come from the numbers. Without them you cannot tell if a cache or a split database
+    is needed.
+- q: The interviewer asks about a hard part while you are on step 3. What is a good response?
+  choices:
+  - Answer, then say you will return to the first design
+  - Change the question to match your plan
+  - Skip the remaining steps
+  - Refuse and finish the numbered steps in order first
+  answer: 0
+  why: Follow the interviewer, then return to the plan. The time split is a guide, not a rule.

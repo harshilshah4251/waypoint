@@ -1,0 +1,46 @@
+questions:
+- q: 100,000 reads/s arrive and the cache hit rate is 0.95. How many reads per second reach the database?
+  choices:
+  - '500'
+  - 95,000
+  - 5,000
+  - 50,000
+  answer: 2
+  why: Misses are 1 - 0.95 = 0.05 of reads, so 100,000 x 0.05 = 5,000. The 95,000 figure counts the hits.
+- q: What is the first thing to try for one slow query that scans a 10-million-row table?
+  choices:
+  - Add read replicas to share the query load
+  - Add an index on the column it filters by
+  - Add a CDN in front of the database
+  - Shard the table across several nodes
+  answer: 1
+  why: An index turns the scan into a lookup. Replicas copy the slow query to more machines without making
+    it faster.
+- q: A user saves a profile and reloads, but sees the old data. Reads go to a replica. What is the likely
+    cause?
+  choices:
+  - Cache hit rate is too high
+  - The CDN is overloaded
+  - The index is missing
+  - Replication lag
+  answer: 3
+  why: The replica has not yet applied the write. Reading from the primary for a few seconds after a write
+    fixes the user's view.
+- q: Which content fits a CDN best?
+  choices:
+  - Product images shared by all visitors
+  - A user's bank balance
+  - A per-user shopping cart with private items
+  - A password reset token that expires in minutes
+  answer: 0
+  why: A CDN is useful when many users want the same content that changes rarely. Per-user or secret data
+    does not belong there.
+- q: Why can pre-computing a feed be worse for an account with 10 million followers?
+  choices:
+  - It makes feed reads slower for every user
+  - It needs no storage
+  - Feeds cannot be stored in a database
+  - One post causes 10 million feed writes
+  answer: 3
+  why: Fan-out on write multiplies one write by the follower count. Large accounts are often handled by
+    merging at read time.

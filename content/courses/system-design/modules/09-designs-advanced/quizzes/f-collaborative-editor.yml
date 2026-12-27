@@ -1,0 +1,51 @@
+questions:
+- q: Text is 'abc'. Ana inserts X at position 1 and Ben deletes position 1 at the same time. If the server
+    applies Ben's op unchanged after Ana's, what happens?
+  choices:
+  - Ben deletes X instead of b
+  - Ben deletes b as he intended
+  - Nothing changes
+  - The server crashes on the conflicting edit
+  answer: 0
+  why: Positions shift after Ana's insert. Transforming Ben's op to position 2 fixes it.
+- q: Ana's insert at position 3 meets Ben's earlier insert at position 1. What does OT do to Ana's op?
+  choices:
+  - Keep position 3 as Ana typed it
+  - Drop it, since the text has already changed
+  - Move it to position 2 to make room
+  - Shift it to position 4, since one character was added before it
+  answer: 3
+  why: Ben's insert added one character before Ana's position, so her op moves right by one.
+- q: What is the main cost of a sequence CRDT compared with OT?
+  choices:
+  - It needs a central server for every key press
+  - It cannot work offline at all
+  - 'Memory: every character keeps an id, and deleted characters stay as tombstones'
+  - It loses edits when two users type together
+  answer: 2
+  why: The ids and tombstones are what make merges order-independent. Systems compact them later.
+- q: Where should cursor positions (presence) be stored?
+  choices:
+  - In the snapshot store, with the document text, at every save
+  - Only in memory with a time-to-live, not in the op log
+  - In the op log, forever, with each edit
+  - In the metadata database, one row per key press for each user
+  answer: 1
+  why: Presence is short lived and a lost update is replaced by the next one. Logging it would waste storage.
+- q: Why give each live document one owner server?
+  choices:
+  - One process puts all edits in a single order, which keeps merging simple
+  - To avoid taking snapshots of the document while users edit it
+  - To reduce the number of documents that the system must keep open
+  - Because WebSockets work with one server only, never with several
+  answer: 0
+  why: A single order of ops lets OT transform against it. If the owner dies, another loads the snapshot
+    and replays the log.
+- q: 2 million concurrent editors with 2.5 editors per document. About how many live documents?
+  choices:
+  - 80,000
+  - 2.5 million
+  - 5 million
+  - 800,000
+  answer: 3
+  why: 2,000,000 / 2.5 = 800,000.

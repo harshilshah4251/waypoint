@@ -1,0 +1,12 @@
+# Site-wide settings for the generator.
+
+analytics:
+  # Cloudflare Web Analytics token (32 hex characters), from
+  # Cloudflare dashboard > Analytics & Logs > Web Analytics > Add a site.
+  # Leave empty to load no analytics. The env var WAYPOINT_CF_TOKEN overrides it.
+  # The token is public by design: it can only send page views, not read them.
+  cloudflare_token: ""
+
+# Public address of the deployed site, for example https://example.pages.dev (no trailing slash needed).
+# When set, the build also writes sitemap.xml with absolute URLs. Leave empty to skip it.
+base_url: ""

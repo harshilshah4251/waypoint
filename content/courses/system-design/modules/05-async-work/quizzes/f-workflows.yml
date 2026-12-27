@@ -1,0 +1,55 @@
+questions:
+- q: Payment succeeded and shipping then failed. What does a saga do?
+  choices:
+  - Locks the database until shipping works
+  - Runs the compensation for payment, a refund
+  - Nothing, so the order stays half done
+  - Retries payment forever until shipping works
+  answer: 1
+  why: A saga undoes finished steps in reverse order, here by refunding. The refund must be safe to run
+    twice.
+- q: Why do large systems avoid two-phase commit across services?
+  choices:
+  - It forbids retries of a failed step
+  - It uses too little memory to be useful when many services take part
+  - It cannot commit a change that spans more than one service or database
+  - It holds locks across services and blocks if the coordinator or a participant is down
+  answer: 3
+  why: Participants wait with locks held until the coordinator decides. A failure there stalls everyone.
+- q: A service saves an order and then publishes an event in a second step. The server crashes between
+    them. What goes wrong with this dual write?
+  choices:
+  - The event is published twice to all readers
+  - The order exists but the event is lost
+  - The order is deleted by the database on restart
+  - The database refuses the write to the order table
+  answer: 1
+  why: Two separate actions cannot be made atomic. The outbox table in the same transaction closes the
+    gap.
+- q: An outbox relay crashes after publishing and before marking the row as sent. What does a consumer
+    see?
+  choices:
+  - A duplicate, so it must deduplicate by event id
+  - A corrupted event with a broken body
+  - An older event from before the crash, sent again in place of the new one
+  - Nothing at all, since the event was already sent before the crash
+  answer: 0
+  why: The relay will publish the row again. At-least-once delivery means consumers must handle repeats.
+- q: Each of 3 steps succeeds with chance 0.98, 0.92 and 0.95. About what share of orders complete with
+    no failure?
+  choices:
+  - 95 percent
+  - 92 percent
+  - 86 percent
+  - 98 percent
+  answer: 2
+  why: 'Multiply: 0.98 x 0.92 x 0.95 = 0.857, about 86 percent. Taking the average of the three gives
+    a wrong 95 percent.'
+- q: Why must workflow steps be idempotent?
+  choices:
+  - A step running during a crash is run again after recovery
+  - Idempotent steps are faster than other steps
+  - Compensations never run
+  - Engines run each step exactly once
+  answer: 0
+  why: The engine cannot know whether the crashed step finished its effect. Running it again must be harmless.

@@ -1,0 +1,56 @@
+questions:
+- q: A monitor sends a heartbeat check every 2 seconds and declares failure after 4 missed beats. Promotion
+    takes 6 seconds. How long until the standby is the primary?
+  choices:
+  - 14 s
+  - 8 s
+  - 24 s
+  - 6 s
+  answer: 0
+  why: Detection is 2 x 4 = 8 seconds, then 6 seconds to promote, 14 seconds in total. Client switch time
+    would come on top.
+- q: What does an RPO of 5 seconds mean?
+  choices:
+  - Recovery needs 5 servers to be running before the service is restored
+  - Up to the last 5 seconds of writes may be lost in a failure
+  - The service may be down for up to 5 seconds before it is restored
+  - Backups run every 5 seconds on the primary and are copied to a second site
+  answer: 1
+  why: RPO limits data loss, measured as time of writes. The limit on downtime is the RTO.
+- q: The primary does 2,000 writes per second and the async lag is 100 ms when it dies. About how many
+    writes are lost?
+  choices:
+  - 2,000
+  - '20'
+  - '200'
+  - '0'
+  answer: 2
+  why: 0.1 s x 2,000 writes per second = 200 writes that the standby never received.
+- q: Three active-active servers each run at 80 percent load. One dies. What happens to the other two,
+    assuming even sharing?
+  choices:
+  - They stay at 80 percent, as before the failure
+  - They go to 100 percent exactly and are then stable
+  - They drop to 40 percent each as work is shared
+  - They go to 120 percent and overload
+  answer: 3
+  why: Total load is 3 x 80 = 240 units, now shared by 2 servers, so 120 percent each. Plan N+1 capacity
+    so survivors keep headroom.
+- q: What is split brain?
+  choices:
+  - A database that has been split into shards
+  - Two machines both believe they are primary and accept writes
+  - Two regions that show different clock times
+  - A load balancer that routes half of the traffic to each side
+  answer: 1
+  why: If the old primary is cut off but alive, and a standby is promoted, both accept writes and the
+    data diverges. Leases and quorum prevent it.
+- q: Which choice gives zero data loss on a primary crash but makes each write wait for the standby?
+  choices:
+  - A nightly backup
+  - A longer heartbeat
+  - Synchronous replication
+  - Asynchronous replication
+  answer: 2
+  why: Synchronous replication acknowledges only after the standby has the change. The cost is added write
+    latency and a dependency on the standby.

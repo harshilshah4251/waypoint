@@ -1,0 +1,53 @@
+questions:
+- q: A car at floor 5 is moving up with stops at 3 and 8. Which stop does it serve first?
+  choices:
+  - Whichever stop was pressed first
+  - 3, because it is only 2 floors away
+  - 8, because it keeps its direction while stops remain ahead
+  - Neither; it turns around at floor 5
+  answer: 2
+  why: The sweep rule keeps going up until nothing is ahead, then turns. It serves 8, then 3.
+- q: Why store the stops in a set?
+  choices:
+  - Pressing the same floor twice adds nothing
+  - Sets are faster than lists when sorting floors
+  - Sets keep the floors sorted for the car
+  - Python requires a set for any collection of stops
+  answer: 0
+  why: A set has no duplicates, so a second press of the same button changes nothing. It does not keep
+    order. The code finds above and below stops from the car's floor.
+- q: A car at floor 4 is going up with its farthest stop at 9. What is its cost for a call at floor 2?
+  choices:
+  - '5'
+  - '2'
+  - '7'
+  - '12'
+  answer: 3
+  why: 'It must finish the sweep to 9 (5 ticks), then come back down to 2 (7 ticks): 5 + 7 = 12. The distance
+    alone, 2, ignores the direction.'
+- q: Why simulate with ticks and no real clock?
+  choices:
+  - Ticks are required by the design of real elevators and their motors
+  - Tests become repeatable and fast, with no sleeping
+  - Real clocks do not exist in Python programs that run in a browser
+  - It makes the car move faster in the model than in a real building
+  answer: 1
+  why: A whole-step clock lets a test run 2,000 steps instantly and get the same answer every time.
+- q: In the simulation, going from one car to two lowers the wait a lot, and the fourth car adds little.
+    What does that show?
+  choices:
+  - Elevators should never be added to a building
+  - The simulation has a bug in the waiting model
+  - Gains from extra capacity shrink once waiting is already short
+  - Cars slow each other down in the shaft
+  answer: 2
+  why: When waits are already low, extra cars mostly sit idle. The 95th percentile and the mean both flatten.
+- q: Where should the rule 'which car answers this call' live so that it is easy to change?
+  choices:
+  - Inside each `step` call of the controller
+  - In the passenger class that makes the call
+  - In the test that checks the result
+  - Behind one method such as `cost`, with the controller choosing the lowest
+  answer: 3
+  why: 'That is the strategy idea: one small method hides the rule, so a new dispatch rule changes one
+    place.'

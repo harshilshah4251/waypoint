@@ -1,0 +1,57 @@
+questions:
+- q: A phone app must upload 20 MB videos. What is the best design?
+  choices:
+  - Send the bytes through the API server
+  - The API returns a presigned URL and the app uploads straight to S3
+  - Store the video in a database row next to the user, in a binary column
+  - Email the video to the server as an attachment and let a worker save it
+  answer: 1
+  why: A presigned URL lets the client send bytes straight to S3, so the API server only does a small
+    authorization step.
+- q: You keep 10 million objects with a durability of 99.999999999%. About how many objects do you expect
+    to lose per year?
+  choices:
+  - About 100 objects every year
+  - About 1 object every year
+  - About 0.0001 per year, one object every 10,000 years
+  - Exactly 0 by guarantee, for every year
+  answer: 2
+  why: 10^7 x 10^-11 = 10^-4 per year. Durability is a design probability, not an absolute guarantee,
+    and it does not cover your own delete bugs.
+- q: Why does multipart upload help for a 5 GB file?
+  choices:
+  - It skips the checksum so that the upload is faster for a file of this size
+  - Parts upload in parallel, and a failure re-sends only one part
+  - It compresses the file before it is sent
+  - It stores the file in a database instead of blob storage
+  answer: 1
+  why: Parallel streams use the link better and a failed part is retried alone instead of restarting the
+    whole file.
+- q: A presigned PUT URL for key A is changed to point to key B but keeps the same signature. What does
+    S3 do?
+  choices:
+  - Creates both objects, key A and key B, and charges for each of them
+  - Accepts it, since the signature is still valid and the URL has not expired
+  - Accepts it but charges extra for the second key
+  - Rejects it, because the signature covers the key
+  answer: 3
+  why: The signature is a keyed hash over the request details. A change in key, method or expiry makes
+    the recomputed signature differ.
+- q: Why put a CDN in front of an S3 bucket that serves photos worldwide?
+  choices:
+  - It serves repeat requests from a copy near the user and spares the bucket
+  - It adds eleven nines of durability to the stored photos
+  - It makes uploads multipart so large files arrive faster
+  - It lets you edit objects in place at the edge
+  answer: 0
+  why: A CDN caches objects close to users, cutting latency and origin requests. It does not change durability
+    or add editing.
+- q: Which data is a poor fit for S3?
+  choices:
+  - Video files that are written once and streamed
+  - Profile photos that are read often and rarely change
+  - Nightly database backups kept for 30 days
+  - A user's shopping cart, updated 20 times a minute
+  answer: 3
+  why: Object storage replaces whole objects, has no queries, and each request costs tens of milliseconds.
+    A cart belongs in a database or a fast key-value store.

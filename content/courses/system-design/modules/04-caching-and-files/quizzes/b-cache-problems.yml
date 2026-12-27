@@ -1,0 +1,48 @@
+questions:
+- q: A key gets 500 requests per second and takes 200 ms to rebuild. About how many requests find it missing
+    during one rebuild without protection?
+  choices:
+  - '100'
+  - '500'
+  - '5'
+  - '1'
+  answer: 0
+  why: 500 per second x 0.2 seconds = 100 requests arrive before the first rebuild finishes. Each may
+    start its own query.
+- q: Which change best prevents 10,000 keys loaded together from expiring in the same second?
+  choices:
+  - Delete all keys at once
+  - Use LFU eviction
+  - Add random jitter to each TTL
+  - Lengthen all TTLs to the same larger value
+  answer: 2
+  why: A longer identical TTL only moves the spike. Jitter spreads expiry times.
+- q: One key gets 40% of 100,000 requests per second and a node handles about 100,000 per second. What
+    is the problem with 8 evenly loaded nodes?
+  choices:
+  - The cache has no problem, since 100,000 is within the limit of one node
+  - Hashing sends the key to all nodes at the same time
+  - Every node gets 40,000 requests per second
+  - The key's node gets about 47,500 requests per second and the others get 7,500
+  answer: 3
+  why: 'All requests for one key hash to one node: 40,000 for the key plus 7,500 (its share of the other
+    60,000 split over 8) is 47,500. Replicating the key spreads it.'
+- q: In cache-aside, a slow reader stores an old value after the writer deleted the entry. What limits
+    the damage?
+  choices:
+  - Nothing can limit it
+  - A TTL, or a version check at store time
+  - Deleting the entry twice always fixes it
+  - Using write-behind
+  answer: 1
+  why: The stale value stays until it expires or is replaced. A TTL bounds it; a version check prevents
+    the old store.
+- q: After a database write, which order is safer for cache-aside?
+  choices:
+  - Write the database, then delete the cache entry
+  - Write both at the same instant without checks
+  - Write only the cache
+  - Delete the cache entry, then write the database
+  answer: 0
+  why: If you delete first, a reader can reload the old value before the database write lands. Writing
+    the database first leaves only the small race window.

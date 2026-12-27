@@ -21,9 +21,9 @@ questions:
   choices:
   - '[4, 3]'
   - '[8, 3]'
-  - '[7, 4]'
   - '[6, 2]'
-  answer: 2
+  - '[7, 4]'
+  answer: 3
   why: 'Scale first: 2 * [3, 1] = [6, 2]. Then add [1, 2] to get [7, 4]. The result [8, 3] adds 2 to the
     wrong part.'
 - q: What is the bearing of the arrow `[-1, 1]` (up and to the left)?
@@ -37,19 +37,19 @@ questions:
     down and to the right. This is the usual atan versus atan2 mistake.'
 - q: What is the length-1 direction vector for the arrow `[3, 4]`?
   choices:
-  - '[0.43, 0.57]'
-  - '[0.8, 0.6]'
   - '[0.6, 0.8]'
+  - '[0.8, 0.6]'
+  - '[0.43, 0.57]'
   - '[0.12, 0.16]'
-  answer: 2
-  why: 'Divide by the length, 5: [3/5, 4/5] = [0.6, 0.8]. The second choice divides by 7 (3 + 4). The
-    fourth divides by 25 (the length squared).'
+  answer: 0
+  why: 'Divide by the length, 5: [3/5, 4/5] = [0.6, 0.8]. The vector [0.43, 0.57] divides by 7 (3 + 4).
+    The vector [0.12, 0.16] divides by 25 (the length squared). The vector [0.8, 0.6] swaps the two parts.'
 - q: The robot is at A and the goal is at B. Which vector points from the robot to the goal?
   choices:
-  - B - A
-  - A * B
   - A + B
+  - A * B
+  - B - A
   - A - B
-  answer: 0
+  answer: 2
   why: 'To get the arrow from A to B, subtract the start from the end: B - A. The reverse, A - B, points
     back at the robot.'

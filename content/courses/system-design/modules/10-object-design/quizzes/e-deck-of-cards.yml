@@ -1,0 +1,52 @@
+questions:
+- q: A blackjack hand holds ace, ace, ace, 8. What is its best score?
+  choices:
+  - '13'
+  - '11'
+  - '21'
+  - '31'
+  answer: 2
+  why: The ace totals are 11, 21, 31 and 41. 21 is the largest that does not go over. One ace as 11 and
+    two as 1 gives 11 + 1 + 1 + 8 = 21.
+- q: A hand has k aces. How many different totals do the aces create?
+  choices:
+  - k
+  - '11'
+  - 2 to the power k
+  - k + 1
+  answer: 3
+  why: Each ace turned into 11 adds 10, and aces are alike. So only the count j of aces turned into 11
+    matters, j from 0 to k.
+- q: Why are `BlackJackCard` and `BlackJackHand` children of general classes?
+  choices:
+  - Python needs one class per game rule
+  - The base classes work for any card game, and blackjack changes only the scoring
+  - To make the code slower for the tests
+  - Hands cannot hold cards otherwise
+  answer: 1
+  why: 'The children override only what differs: face cards are worth 10 and aces count 1 or 11.'
+- q: What does the Fisher-Yates shuffle guarantee?
+  choices:
+  - Cards of the same suit stay next to each other
+  - No card ends in the place where it started
+  - The shuffle runs in O(n squared) time
+  - Every ordering of the cards is equally likely
+  answer: 3
+  why: Swapping position i with a random position from 0 to i gives each of the n! orderings the same
+    chance.
+- q: About 29 percent of 5,000 hands bust under the rule hit until 17. How many hands is that?
+  choices:
+  - About 1,450
+  - About 290
+  - About 2,900
+  - About 145
+  answer: 0
+  why: 0.29 x 5,000 = 1,450 hands.
+- q: Why is the random generator passed into `shuffle`?
+  choices:
+  - It makes the shuffle fairer than the default one in the random module
+  - A test can pass a seeded generator and get the same shuffle each run
+  - It saves memory in the deck object
+  - Python forbids a global random generator inside a class method
+  answer: 1
+  why: Passing the generator in is called dependency injection. It makes the code repeatable in tests.

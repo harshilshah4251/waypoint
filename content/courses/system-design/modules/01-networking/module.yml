@@ -1,0 +1,128 @@
+title: Networking and APIs
+summary: Network layers and protocols, DNS and CDNs, load balancers, API styles and API design, then live
+  connections and how to push updates to many users.
+runtime:
+  kind: pyodide
+  packages:
+  - numpy
+  - matplotlib
+  - sqlite3
+lessons:
+- slug: a-layers-tcp-http
+  title: Network layers, TCP, UDP, HTTP and latency
+  notebook: lessons/a-layers-tcp-http.ipynb
+  quiz: quizzes/a-layers-tcp-http.yml
+  minutes: 25
+  summary: Four layers, TCP against UDP, HTTP/1.1, HTTP/2 and HTTP/3, the cost of a handshake, and the
+    speed-of-light floor on latency. You compute round-trip floors and model page loads.
+  goal: Say what each layer does, choose TCP or UDP, compare the HTTP versions, and compute the minimum
+    round-trip time between regions.
+  try_it:
+  - 'Predict first: in the first cell, add a route "London - Frankfurt" with 640 km. Predict its floor
+    in ms, then run.'
+  - In the UDP/TCP cell, set `LOSS = 0.0`. What happens to the TCP line? Then set `LOSS = 0.2`.
+  - In the page model, set `RTT_MS = 5`. Which version still wins, and by how much?
+  used_later: 'Used later in: DNS and CDNs, Load balancers, Real-time transport (lesson F), and the reliability
+    module (06).'
+- slug: b-dns-cdn
+  title: DNS and CDNs
+  notebook: lessons/b-dns-cdn.ipynb
+  quiz: quizzes/b-dns-cdn.yml
+  minutes: 25
+  summary: How a DNS lookup works, what TTL trades, and how a CDN raises hit ratio to cut latency and
+    origin load. You simulate both.
+  goal: Trace a DNS lookup, explain the TTL trade-off, and estimate CDN hit ratio, origin load and average
+    latency.
+  try_it:
+  - 'Predict first: in the first cell, set `RATE = 1.0`. Does the load on the authoritative server grow
+    in proportion? Why or why not at long TTLs?'
+  - In the CDN cell, change `pop = 1.0 / ranks` to `np.ones(N_OBJ)`. Which TTL now gives the best hit
+    ratio, and why is it lower than before?
+  - Set `ORIGIN_MS = 300` (a far origin). How much does going from a TTL of 5 s to 120 s save per request?
+  used_later: 'Used later in: Load balancers, Caching (module 04), and the worked designs.'
+- slug: c-load-balancers
+  title: Load balancers
+  notebook: lessons/c-load-balancers.ipynb
+  quiz: quizzes/c-load-balancers.yml
+  minutes: 28
+  summary: Layer 4 against layer 7, five balancing algorithms, health checks and sticky sessions, each
+    with a runnable model.
+  goal: Choose layer 4 or layer 7, pick an algorithm, tune health checks, and explain the cost of sticky
+    sessions.
+  try_it:
+  - 'Predict first: in the algorithm cell, set `slow_share=0.0`. Do the four policies still differ? Why?'
+  - Change `exponential(9.0, ...)` to `exponential(14.0, ...)` (a lighter load). Does the gap between
+    round robin and least connections grow or shrink?
+  - In the sticky cell, change `rng.pareto(1.3, ...)` to `rng.pareto(3.0, ...)` (less skew). How close
+    does the busiest server get to fair share?
+  used_later: 'Used later in: Real-time transport (lesson F), API gateway (module 07), Handling heavy read traffic (module
+    03), and the worked designs.'
+- slug: d-rest-grpc-graphql
+  title: 'API styles: REST, gRPC, GraphQL'
+  notebook: lessons/d-rest-grpc-graphql.ipynb
+  quiz: quizzes/d-rest-grpc-graphql.yml
+  minutes: 25
+  summary: What REST, gRPC and GraphQL are, how they differ in payload size, round trips and caching,
+    and when to pick each.
+  goal: Describe REST, gRPC and GraphQL and choose one for a public API, internal calls, or a mobile client.
+  try_it:
+  - 'Predict first: in the size cell, change `range(100)` to `range(10)`. How much smaller is gzip than
+    JSON now? Why does it help less?'
+  - In the round trip cell, set `RTT_MS = 5` (same data center). Is GraphQL still better by a lot?
+  - Add a fourth post by changing `(1, 2, 3)` to `(1, 2, 3, 4)` in `POSTS` and `COMMENTS`. How do the
+    naive database queries change? What stays the same when batched?
+  used_later: 'Used later in: API design (lesson E), API gateway (module 07), and step 3 of every worked
+    design.'
+- slug: e-api-design
+  title: 'API design: pagination, idempotency, versions, auth, errors'
+  notebook: lessons/e-api-design.ipynb
+  quiz: quizzes/e-api-design.yml
+  minutes: 32
+  summary: Resource naming, offset against cursor pagination, idempotency keys, versioning, sessions against
+    JWTs against API keys, and error codes, with runnable models.
+  goal: 'Design a clean HTTP API: page lists safely, make retries safe, change an API without breaking
+    clients, authenticate callers and return useful errors.'
+  try_it:
+  - 'Predict first: in the pagination cell, make 10 new orders arrive instead of 4 (use `range(21, 31)`).
+    How many repeats does offset show now? Does the cursor change?'
+  - In the idempotency cell, set `P_LOST_REPLY = 0.5` and `MAX_TRIES = 5`. Compare the charge counts with
+    and without keys.
+  - In the JWT cell, change the expiry to `NOW + 60` and verify at `NOW + 61`. What does the server say?
+  used_later: 'Used later in: Idempotency and retries (module 06), Security basics (module 07), and every
+    worked design.'
+- slug: f-realtime-transport
+  title: 'Real-time transport: polling, SSE, WebSockets, WebRTC'
+  notebook: lessons/f-realtime-transport.ipynb
+  quiz: quizzes/f-realtime-transport.yml
+  minutes: 28
+  summary: Five ways to push data to clients, their cost in requests, delay and open connections, reconnect
+    storms, and which load balancer each needs.
+  goal: Compare polling, long polling, SSE, WebSockets and WebRTC, and say which load balancer settings
+    each needs.
+  try_it:
+  - 'Predict first: in the first cell, set `POLL_S = 1.0`. Predict the request rate and the delay, then
+    run. What did you pay for the better delay?'
+  - Set `MEAN_GAP_S = 5.0` (busy users). Does long polling still beat polling by a large factor? Why does
+    it get closer to push?
+  - In the reconnect cell, narrow the first range to `uniform(0, 2.0, CLIENTS)`. What is the new peak,
+    and what do users wait on average?
+  used_later: 'Used later in: "Pushing live updates to users" (lesson G) and the chat app and ride matching
+    designs.'
+- slug: g-live-push
+  title: Pushing live updates to users
+  notebook: lessons/g-live-push.ipynb
+  quiz: quizzes/g-live-push.yml
+  minutes: 30
+  summary: Polling, SSE and WebSockets for the client, and pub/sub routing for the server. You count the
+    load of polling and the messages saved by routing.
+  goal: Choose how a client hears about changes, and route one event to the servers that hold the right
+    connections.
+  try_it:
+  - 'Predict first: change `EVENTS_PER_CLIENT_PER_MIN` to `6`. At what poll interval does every poll carry
+    news?'
+  - 'Predict first: set `SERVERS = 400`. Does the routed number change a lot, and does the saving grow
+    or shrink?'
+  - Set `ROOMS_PER_USER = 1` and `ROOMS = 200` (rooms of 100 members). Which side of the comparison wins
+    now?
+  used_later: 'Builds on: Real-time transport (lesson F). Used later in: the chat app, ride matching and
+    collaborative document editor designs.'

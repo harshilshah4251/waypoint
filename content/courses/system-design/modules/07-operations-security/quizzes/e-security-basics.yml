@@ -1,0 +1,56 @@
+questions:
+- q: A user is logged in with a valid token and requests an order that belongs to another user. What should
+    the server answer?
+  choices:
+  - '403 Forbidden: logged in but not allowed to see it'
+  - '401 Unauthorized: the login itself failed'
+  - 404 for every order, whoever asks
+  - 200 OK, because they are logged in with a valid token
+  answer: 0
+  why: Authentication (who you are) succeeded. Authorization (what you may do) failed, so 403.
+- q: Why is a salted slow hash better than a plain SHA-256 for storing passwords?
+  choices:
+  - It avoids the need for TLS on the login page
+  - The salt stops shared lookup tables and equal hashes, and slowness makes each guess costly
+  - It can be decrypted when a user forgets the password and asks the support team for it
+  - It makes the stored password shorter than the original
+  answer: 1
+  why: Hashes are one-way. Salt makes each user's hash different, and a slow hash cuts guesses per second
+    by orders of magnitude.
+- q: A new HTTPS connection with TLS 1.3 at 80 ms round trip time. About how long before the response
+    starts, counting TCP, TLS and the request?
+  choices:
+  - 400 ms
+  - 80 ms
+  - 240 ms
+  - 160 ms
+  answer: 2
+  why: 'Three round trips: one for TCP, one for the TLS 1.3 handshake, one for the request and response.
+    3 x 80 = 240 ms. A reused connection needs one.'
+- q: Which defense stops `x' OR '1'='1` typed into a name field from returning every row?
+  choices:
+  - A parameterized query
+  - Encrypting the disk
+  - Making the page load over HTTPS
+  - A longer password rule
+  answer: 0
+  why: A parameterized query sends the value apart from the SQL text so it cannot change the command.
+    TLS and disk encryption do not touch this attack.
+- q: Where should an API key for a payments service live?
+  choices:
+  - In the front-end JavaScript that the browser loads
+  - In a comment next to the code that uses it, for easy reference
+  - In the source code of a private repository
+  - In a secrets manager or injected environment, with rotation
+  answer: 3
+  why: Source history is copied widely and cannot be taken back. A secrets manager gives access control,
+    rotation and audit.
+- q: A web app account only needs to read and write its own tables. What does least privilege say about
+    its database role?
+  choices:
+  - Give it admin so that deploys never fail on permissions, and review it later
+  - Grant only those rights, not dropping tables or reading others
+  - Share one admin role between all services to keep the setup simple and uniform
+  - Remove its password so no secret can leak
+  answer: 1
+  why: If the app is breached, the attacker holds only the app's rights. Narrow roles limit the damage.

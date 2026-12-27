@@ -1,0 +1,54 @@
+questions:
+- q: Ben's ack is lost, so the server resends a message Ben already has. What prevents Ben from seeing
+    it twice?
+  choices:
+  - The network never loses acks
+  - The server stops after one try
+  - Ben's phone drops a message whose id or seq it has already seen
+  - A bigger gateway that holds more connections and more memory per user
+  answer: 2
+  why: At-least-once retries cause duplicates. The receiver must ignore a repeat, which is an idempotent
+    receive.
+- q: Why does the client create client_msg_id before sending?
+  choices:
+  - So a retried send is recognised and stored once
+  - To encrypt the body of the message before it leaves the phone
+  - So the server can sort the messages by time when two arrive together
+  - To pick a gateway for the connection that is closest to the user
+  answer: 0
+  why: If the sender's ack is lost it sends again with the same id, and the server returns the old seq
+    instead of storing a second copy.
+- q: 200 million connections and about 100,000 per gateway. How many gateways?
+  choices:
+  - About 20
+  - About 200,000
+  - About 200
+  - About 2,000
+  answer: 3
+  why: 200,000,000 / 100,000 = 2,000. The connection count, not the message rate, sizes the gateway fleet.
+- q: Ben's entry in the registry is stale and the forward fails. What happens to the message?
+  choices:
+  - The group is deleted by the server because one member is unreachable
+  - It is lost, since the forward failed and the server keeps no copy
+  - It stays stored and is replayed from his cursor when he reconnects
+  - It is sent to Ana again as a new message
+  answer: 2
+  why: The message is saved before forwarding, and the cursor tells the server where Ben stopped.
+- q: What is the benefit of storing delivery and read state as one cursor per participant?
+  choices:
+  - It encrypts receipts between the two phones
+  - It removes the need for a seq number on messages
+  - It lets old messages be edited by the sender later
+  - One small write covers many messages, not one record per message per recipient
+  answer: 3
+  why: Receipts would otherwise multiply the writes. A cursor says 'everything up to seq N'.
+- q: A group of 1,000 members. One stored copy plus 1,000 pointers of 16 B against a copy per member (300
+    B each). About how much storage per message is saved?
+  choices:
+  - About 18 times
+  - About 2 times
+  - About 1,000 times
+  - None
+  answer: 0
+  why: 300,000 B against 300 + 16,000 = 16,300 B is about 18 times. The pointers still grow with the group
+    size.

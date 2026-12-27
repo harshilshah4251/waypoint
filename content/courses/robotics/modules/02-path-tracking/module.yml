@@ -4,7 +4,7 @@ summary: 'Make a car follow a path: the bicycle model, PID, pure pursuit, Stanle
 notebook: notebook.ipynb
 split:
   level: 2
-  match: ^(Part [ABC]|B\d\.|From simulation|Summary)
+  match: ^(Part [ABC]|`|From simulation|Summary)
 runtime:
   kind: pyodide
   packages:

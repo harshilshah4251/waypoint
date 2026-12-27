@@ -20,11 +20,11 @@ questions:
   why: Each step moves 1 x 0.1 = 0.1 m. Ten meters needs 10 / 0.1 = 100 steps.
 - q: Why do the five noisy runs end up with different paths?
   choices:
-  - wrap changes the heading randomly
-  - The goal moves between runs
   - Each step adds a different random error to speed and turn rate
+  - The goal moves between runs
+  - wrap changes the heading randomly
   - The robot forgets the goal
-  answer: 2
+  answer: 0
   why: The rule is the same in every run. Only the random numbers differ, because each run uses its own
     seed.
 - q: What goes wrong if you remove `wrap` from the heading error?

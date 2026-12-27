@@ -1,0 +1,54 @@
+questions:
+- q: Why are the three ranks an `IntEnum` and not three separate classes?
+  choices:
+  - They differ only in a number, and one comparison `rank >= call.rank` handles all of them
+  - Python forbids three classes that look alike
+  - Enums run faster than classes in Python
+  - Classes cannot hold calls in a queue
+  answer: 0
+  why: Use inheritance when behavior differs. Here only the rank differs, so a field is simpler.
+- q: All employees are free. A new ordinary call arrives. Who takes it?
+  choices:
+  - It waits in the queue
+  - An operator
+  - A director
+  - A supervisor
+  answer: 1
+  why: '`employees()` lists operators first, so the lowest rank that may take the call gets it.'
+- q: 'A free operator finds two waiting calls: the oldest needs a supervisor, the next is ordinary. What
+    happens?'
+  choices:
+  - The operator takes the ordinary call and the other stays queued
+  - The ordinary call is dropped to keep the queue in strict order
+  - The operator takes the oldest call and asks a supervisor for help
+  - Both wait until a supervisor is free to take them in order
+  answer: 0
+  why: The operator takes the oldest call it is allowed to handle. The call that needs a supervisor stays
+    in the queue.
+- q: Calls arrive at 3 per minute and last 4 minutes on average. Roughly how many employees are busy at
+    once, on average?
+  choices:
+  - '0.75'
+  - '7'
+  - '12'
+  - '3'
+  answer: 2
+  why: 'Offered load is arrival rate times duration: 3 x 4 = 12. Staffing at exactly 12 still builds queues
+    because arrivals are random.'
+- q: Why does the `Employee` keep a reference to the `CallCenter`?
+  choices:
+  - Because Python needs a parent object for every class
+  - To make a copy of the call queue
+  - To store the salary of the employee
+  - To tell the center when it is free or when it escalates a call
+  answer: 3
+  why: The employee reports events and the center decides who gets the next call. That keeps the dispatch
+    rules in one class.
+- q: What should `escalate_call` do for a director?
+  choices:
+  - Raise an error, because no higher rank exists
+  - Drop the call so that the queue keeps moving
+  - Create a new rank above the director
+  - Send the call to a supervisor for a second try
+  answer: 0
+  why: The test expects a `ValueError`. Failing loudly beats silently losing a call.

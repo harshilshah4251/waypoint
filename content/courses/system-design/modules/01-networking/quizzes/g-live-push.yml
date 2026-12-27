@@ -1,0 +1,47 @@
+questions:
+- q: A live score page has 60,000 viewers, and each polls every 10 s. How many requests per second reach
+    the servers?
+  choices:
+  - 6,000
+  - 60,000
+  - '600'
+  - 600,000
+  answer: 0
+  why: Each viewer sends 1 request every 10 s, so 60,000 / 10 = 6,000 per second. It stays that high even
+    when the score does not change.
+- q: A client polls every 10 s. What is the average wait before it sees a new update?
+  choices:
+  - 0 s
+  - 5 s
+  - 10 s
+  - 20 s
+  answer: 1
+  why: An update arrives at a random moment inside the interval, so it waits T / 2 = 5 s on average. The
+    worst case is 10 s.
+- q: A live score page only needs the server to push data. Which option fits best by default?
+  choices:
+  - A new TCP port for each user who connects
+  - Polling every 100 ms from each client
+  - SSE, since it is one-way and runs on plain HTTP
+  - WebSocket, because it is always the fastest option
+  answer: 2
+  why: SSE does exactly server-to-client push and reconnects by itself. WebSocket works but adds two-way
+    state you do not need.
+- q: Why is broadcasting every chat message to all connection servers a poor design?
+  choices:
+  - Servers cannot receive messages that they did not ask for
+  - It breaks TLS between the connection servers
+  - It makes messages arrive out of order for every user in the room, even on one server
+  - Internal traffic grows with the number of servers, though few hold room members
+  answer: 3
+  why: With 100 servers it costs 99 internal messages per chat message, while a 20-member room needs at
+    most 20. Subscribing by topic cuts that.
+- q: A pub/sub broker does not store messages. A connection server was offline for 2 s. What should the
+    design do?
+  choices:
+  - Turn off pub/sub and use only direct calls between every pair of servers
+  - Write messages to a database first, and clients ask for everything after the last id seen
+  - Poll the broker every 1 ms from every server
+  - Nothing; the broker will resend the missed messages once the server is back online
+  answer: 1
+  why: Pub/sub is fire and forget. A durable store plus catch-up by message id covers the gap.

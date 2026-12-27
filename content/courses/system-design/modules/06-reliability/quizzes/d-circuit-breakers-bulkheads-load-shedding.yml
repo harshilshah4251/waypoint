@@ -1,0 +1,54 @@
+questions:
+- q: A circuit breaker is open. What happens to a new call?
+  choices:
+  - It is sent to the service and waits for the full timeout like any other call
+  - It is sent twice, to two different instances
+  - It is queued until the service recovers, then sent in the order it arrived
+  - It fails at once, or gets a fallback, with no network call
+  answer: 3
+  why: An open breaker blocks calls to give the failing service quiet time and to save the caller from
+    waiting.
+- q: What is the half-open state for?
+  choices:
+  - To let a few trial calls test whether the service has recovered
+  - To send calls to two services at the same time and keep the faster answer
+  - To double the timeout for every later call
+  - To block all calls forever after the first failure, until an operator resets it
+  answer: 0
+  why: After the open period the breaker allows a trial. Success closes it, failure opens it again.
+- q: Service X gets 10 calls per second and each now takes 4 s. How many calls are in flight at once (Little's
+    law)?
+  choices:
+  - '14'
+  - '2.5'
+  - '40'
+  - '4'
+  answer: 2
+  why: In flight = rate x time = 10 x 4 = 40. A shared pool of 30 threads is exhausted, and that hurts
+    every other dependency.
+- q: What does a bulkhead do?
+  choices:
+  - Retries failed calls until one of them works, with a growing pause between tries
+  - Gives each dependency its own limited pool so one cannot use all resources
+  - Caches responses from every dependency for a short time, to hide its failures
+  - Encrypts calls between services on the private network, one key for each pair
+  answer: 1
+  why: Isolation keeps a slow dependency from starving the healthy ones. It costs some idle capacity.
+- q: A server gets 150 requests per second but can do 100. Without shedding, the queue grows and goodput
+    falls. Why?
+  choices:
+  - Requests wait so long that answers come after the client gave up, so work is wasted
+  - The database locks every table at once whenever the queue is longer than 100
+  - The network drops all packets above 100 per second
+  - The CPU slows down when it runs near 100 percent
+  answer: 0
+  why: The server is busy but serves stale requests. Refusing excess work early keeps the accepted work
+    useful.
+- q: The recommendations service is down. Which response shows graceful degradation?
+  choices:
+  - Return HTTP 500 for the whole page and show an error
+  - Close the website until the service is back
+  - Show the page with a cached list of top sellers instead
+  - Retry recommendations 100 times before the page is shown
+  answer: 2
+  why: Recommendations are optional, so a simple fallback keeps the essential page working.
