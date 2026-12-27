@@ -54,7 +54,7 @@ lessons:
     chart look like, and why is that bad for a real cluster?
   - Add a fourth node by changing the `owners` ranges to four equal parts. How many keys does each node
     get?
-  used_later: 'Builds on: "Many users, one item: locks and holds" and Scaling reads (module 03). Used
+  used_later: 'Builds on: "Many users, one item: locks and holds" and Handling heavy read traffic (module 03). Used
     later in: Rate limiting (module 07), and the rate limiter service and trending items designs.'
 - slug: d-blob-storage
   title: Blob storage (S3)

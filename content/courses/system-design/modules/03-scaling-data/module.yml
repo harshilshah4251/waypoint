@@ -21,7 +21,7 @@ lessons:
     check.'
   - In the quorum cell, try `N = 5`, `W = 3`, `R = 3`. Which cases read the latest write every time?
   - In the clock-skew cell, set `GAP_MS = 20`. How often does last-write-wins pick the wrong write now?
-  used_later: 'Used later in: Sharding, CAP and consistency, Scaling reads, and the fail-over lesson in
+  used_later: 'Used later in: Sharding, CAP and consistency, Handling heavy read traffic, and the fail-over lesson in
     module 06.'
 - slug: b-sharding-consistent-hashing
   title: Sharding, partition keys, hot keys, and consistent hashing
@@ -57,12 +57,12 @@ lessons:
     which do not?
   - In the policies cell, set `MEAN_LAG_MS = 400`. Which of the four policies gets worse, and which stays
     at zero?
-  used_later: 'Used later in: Scaling reads, "Many users, one item: locks and holds", coordination services
+  used_later: 'Used later in: Handling heavy read traffic, "Many users, one item: locks and holds", coordination services
     (module 07), and the worked designs.'
-- slug: d-scaling-reads
-  title: Scaling reads
-  notebook: lessons/d-scaling-reads.ipynb
-  quiz: quizzes/d-scaling-reads.yml
+- slug: d-heavy-reads
+  title: Handling heavy read traffic
+  notebook: lessons/d-heavy-reads.ipynb
+  quiz: quizzes/d-heavy-reads.yml
   minutes: 35
   summary: 'The read ladder: index, cache, replicas, CDN and denormalized read models. You see a query
     plan, compute the load per node, and compare a join with a pre-computed feed.'
@@ -74,10 +74,10 @@ lessons:
   - Set `LAG_MS = 1000` and read the staleness lines. What fix from the text would you add?
   used_later: 'Used later in: caching (module 04), and the URL shortener, news feed and video upload and
     streaming designs.'
-- slug: e-scaling-writes
-  title: Scaling writes
-  notebook: lessons/e-scaling-writes.ipynb
-  quiz: quizzes/e-scaling-writes.yml
+- slug: e-heavy-writes
+  title: Handling heavy write traffic
+  notebook: lessons/e-heavy-writes.ipynb
+  quiz: quizzes/e-heavy-writes.yml
   minutes: 35
   summary: Sharding, batching, write-behind buffers and split counters. You see a hot key overload a shard,
     a batch-size curve, and a buffer cut writes 100 times.

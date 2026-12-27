@@ -23,7 +23,7 @@ lessons:
     Why?'
   - Change `CODE_LEN` from 3 to 4 in the collision model. How many retries are left for 100,000 codes?
   - Use `sizes = [10, 100, 1_000]` in the hit-rate cell. What happens to the store load at peak?
-  used_later: 'Builds on: Unique IDs (module 02), Scaling reads (module 03) and caching (module 04). Used
+  used_later: 'Builds on: Unique IDs (module 02), Handling heavy read traffic (module 03) and caching (module 04). Used
     later in: the other worked designs, which reuse the same six steps.'
 - slug: b-ticket-booking
   title: Ticket booking for big events
@@ -70,7 +70,7 @@ lessons:
   - 'Predict first: set `FOLLOWING = 200`. Which strategy gets worse, and why? (Read the lookups column.)'
   - Set `NEW_POSTS = 20`. How many duplicates does offset paging show now?
   - Set `SESSION_GAP_S = 600`. What happens to the hit rate at a 60 second TTL?
-  used_later: 'Builds on: Unique IDs (module 02), Scaling reads and Scaling writes (module 03). Used later
+  used_later: 'Builds on: Unique IDs (module 02), Handling heavy read traffic and Handling heavy write traffic (module 03). Used later
     in: the chat app and ride matching designs (queues and caches).'
 - slug: e-chat
   title: Chat app

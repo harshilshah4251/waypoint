@@ -39,7 +39,7 @@ lessons:
     correct? What do you lose?
   - 'Crash a consumer: call `group.poll("c1", commit=False)` twice. What does that show about commits
     and repeated delivery?'
-  used_later: 'Builds on: Scaling writes (module 03). Used later in: Stream processing (lesson E), and
+  used_later: 'Builds on: Handling heavy write traffic (module 03). Used later in: Stream processing (lesson E), and
     the news feed, trending items and click counting designs.'
 - slug: c-back-pressure-queueing
   title: Back pressure and queueing math
@@ -55,10 +55,10 @@ lessons:
   - Make the overload 150 per second. How long is the peak wait with an unbounded queue?
   used_later: 'Used later in: Timeouts and retries and circuit breakers (module 06), and Rate limiting
     (module 07).'
-- slug: d-long-running-tasks
+- slug: d-slow-jobs
   title: Jobs that run for minutes
-  notebook: lessons/d-long-running-tasks.ipynb
-  quiz: quizzes/d-long-running-tasks.yml
+  notebook: lessons/d-slow-jobs.ipynb
+  quiz: quizzes/d-slow-jobs.yml
   minutes: 35
   summary: A job queue with workers, leases, heartbeats, retries and a dead-letter queue. A tick-by-tick
     model compares lease settings, and a second model counts status polls.
@@ -85,10 +85,10 @@ lessons:
   - 'Set `CHECK_EVERY = 20`. Crash at 13: what does the snapshot hold, and how many events are re-read?'
   used_later: 'Builds on: Kafka (lesson B). Used later in: Monitoring (module 07), and the trending items
     and click counting designs.'
-- slug: f-multi-step-processes
+- slug: f-workflows
   title: Workflows that span services
-  notebook: lessons/f-multi-step-processes.ipynb
-  quiz: quizzes/f-multi-step-processes.yml
+  notebook: lessons/f-workflows.ipynb
+  quiz: quizzes/f-workflows.yml
   minutes: 35
   summary: Sagas with compensation, workflow engines and the outbox pattern. You count orphaned orders,
     lost events and duplicate messages in three small models.

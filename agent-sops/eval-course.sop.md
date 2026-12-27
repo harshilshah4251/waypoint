@@ -24,8 +24,11 @@ Evaluate a Waypoint course with independent reviewers, fix what they find with s
 Build the site and write the review brief.
 
 **Constraints:**
+- You MUST make sure the source texts for each course are in `$KIROCREW_SCRATCH/<topic-slug>/sources/`, and download again any ALLOWED or FACTS-ONLY source from `sources.md` that is missing, because scratch does not outlive its session
+- You MUST stop and ask the owner if `.copyguard/<topic-slug>.yml` is missing, because without it banned names and look-alike titles go unchecked
 - You MUST build with `_build/.venv-lite/bin/python _build/factory.py` and confirm the local server at http://127.0.0.1:8770 serves `dist/`
-- You MUST write `<scratch_dir>/REVIEW_BRIEF.md` with: site paths, the reader, the check list (correctness of facts, math and numbers; quiz answers and `why` text; answer position and length tells; undefined terms; missing key concepts; leftover paths, names, TODOs and secrets; licensing and credits; every feature at 1280 and 390 px in light and dark), the output table format (`ID | Severity | Where | Problem | Evidence | Suggested fix`), and severities `must`, `should`, `low`
+- You MUST write `<scratch_dir>/REVIEW_BRIEF.md` with: site paths, the reader, the check list (correctness of facts, math and numbers; quiz answers and `why` text; answer position and length tells; undefined terms; missing key concepts; leftover paths, names, TODOs and secrets; licensing and credits; copying (run `check_copying.py` with the course's sources and guard file and list every FAIL; compare module order, grouping, method names and worked-example list with each inspiration source; check each source's terms URL in `sources.md` and flag any site whose terms forbid this use); every feature at 1280 and 390 px in light and dark), the output table format (`ID | Severity | Where | Problem | Evidence | Suggested fix`), and severities `must`, `should`, `low`
+- You MUST rate any copied text, image, banned name, look-alike title or slug, or use of a site whose terms forbid it as `must`, because it can make the whole course unpublishable
 - You MUST state that reviewers are read-only and every finding needs a file and line or a URL and screenshot, because findings without evidence cannot be checked
 
 ### 2. Review
@@ -45,7 +48,7 @@ Run one fixer per area with strict file ownership.
 - You MUST give each fixer all `must` and `should` items for its area, and `low` items that are small and safe
 - You MUST allow only the site fixer to run the build, because parallel builds overwrite `dist/`
 - You MUST require each fixer to re-execute every notebook it edits and to write `fix<round>-<AREA>.md` with status per item
-- You MUST apply the fixers' hand-offs yourself after they finish, then rebuild and run `test_all.py`, `overflow_all.py` and `check_links.py`
+- You MUST apply the fixers' hand-offs yourself after they finish, then rebuild and run `test_all.py`, `overflow_all.py`, `check_links.py` and `check_copying.py`, because fixes can add copied wording
 - You MUST check that heading edits did not change lesson counts, because `split.match` rules depend on headings
 
 ### 4. Re-review
@@ -63,6 +66,7 @@ Summarize the result for the owner.
 **Constraints:**
 - You MUST report per area: items found, fixed, open, and owner decisions needed
 - You MUST append a dated row to `<site_root>/research/eval-log.md` with course, round count, must/should/low found and open
+- You MUST run `check_copying.py` once more on the final tree and quote its last line in the report
 - You MUST NOT push or merge without the owner's word, because a push publishes the course
 
 ## Examples

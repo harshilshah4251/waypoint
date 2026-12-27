@@ -59,7 +59,7 @@ lessons:
   - In the index cell, change the query to `where city = 'city7'` and print its plan with and without
     an index on `city`. How many rows come back?
   - Set `fanout = 50`. How many pages does the index need for a billion rows?
-  used_later: 'Used later in: Scaling reads and Scaling writes (module 03), and the URL shortener, ticket
+  used_later: 'Used later in: Handling heavy read traffic and Handling heavy write traffic (module 03), and the URL shortener, ticket
     booking and file sync designs.'
 - slug: d-dynamodb-cassandra
   title: DynamoDB and Cassandra
@@ -76,7 +76,7 @@ lessons:
   - In the LSM cell, set `memtable_limit=2` and write the same keys. How many tables exist before compaction?
   - 'Write a key that was deleted: store the value `None` as a tombstone, and make `get` return `None`
     for it without searching older tables. What did you save?'
-  used_later: 'Used later in: Scaling writes (module 03), and the chat app and news feed designs.'
+  used_later: 'Used later in: Handling heavy write traffic (module 03), and the chat app and news feed designs.'
 - slug: e-indexes
   title: 'Indexes: B-tree, hash, LSM tree, composite, inverted, geospatial'
   notebook: lessons/e-indexes.ipynb
@@ -111,11 +111,11 @@ lessons:
   - Delete the line `current[0] >= version` check by replacing the condition with `False`. Which final
     document text do you get? What bug does this show?
   used_later: 'Builds on: Indexes (lesson E, the inverted index). Used later in: Kafka (module 05, lesson
-    B), which carries the change stream that keeps the index in sync, and Scaling reads (module 03).'
-- slug: g-proximity-search
+    B), which carries the change stream that keeps the index in sync, and Handling heavy read traffic (module 03).'
+- slug: g-nearby-search
   title: Finding things nearby
-  notebook: lessons/g-proximity-search.ipynb
-  quiz: quizzes/g-proximity-search.yml
+  notebook: lessons/g-nearby-search.ipynb
+  quiz: quizzes/g-nearby-search.yml
   minutes: 40
   summary: Grid cells, geohash and quadtrees for radius queries. You index 20,000 points four ways and
     count the distance checks per query.

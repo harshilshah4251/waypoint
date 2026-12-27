@@ -55,7 +55,7 @@ lessons:
     round robin and least connections grow or shrink?
   - In the sticky cell, change `rng.pareto(1.3, ...)` to `rng.pareto(3.0, ...)` (less skew). How close
     does the busiest server get to fair share?
-  used_later: 'Used later in: Real-time transport (lesson F), API gateway (module 07), Scaling reads (module
+  used_later: 'Used later in: Real-time transport (lesson F), API gateway (module 07), Handling heavy read traffic (module
     03), and the worked designs.'
 - slug: d-rest-grpc-graphql
   title: 'API styles: REST, gRPC, GraphQL'
@@ -108,10 +108,10 @@ lessons:
     and what do users wait on average?
   used_later: 'Used later in: "Pushing live updates to users" (lesson G) and the chat app and ride matching
     designs.'
-- slug: g-real-time-updates
+- slug: g-live-push
   title: Pushing live updates to users
-  notebook: lessons/g-real-time-updates.ipynb
-  quiz: quizzes/g-real-time-updates.yml
+  notebook: lessons/g-live-push.ipynb
+  quiz: quizzes/g-live-push.yml
   minutes: 30
   summary: Polling, SSE and WebSockets for the client, and pub/sub routing for the server. You count the
     load of polling and the messages saved by routing.

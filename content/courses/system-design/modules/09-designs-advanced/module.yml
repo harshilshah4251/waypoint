@@ -22,7 +22,7 @@ lessons:
   - In the calculator set `CDN_HIT = 0.8`. How much does origin egress change, and what does it mean for
     the origin?
   used_later: 'Builds on: "Uploading and serving big files" (module 04), "Jobs that run for minutes" (module
-    05) and Scaling reads (module 03).'
+    05) and Handling heavy read traffic (module 03).'
 - slug: b-distributed-rate-limiter
   title: Rate limiter service
   notebook: lessons/b-distributed-rate-limiter.ipynb

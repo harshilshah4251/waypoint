@@ -20,3 +20,6 @@ _build/survey.py
 _build/patch_progress.py
 _build/*.pyc
 *.pyc
+
+# Copy-check guard lists (name inspiration sources)
+.copyguard/
